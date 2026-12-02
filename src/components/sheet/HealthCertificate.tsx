@@ -158,8 +158,8 @@ export function HealthCertificate({
         )}
       </div>
 
-      <div className="pointer-events-none absolute -bottom-3 -right-2 hidden sm:block">
-        <PaidStamp className="w-24" />
+      <div className="pointer-events-none absolute right-2 top-8 z-20 hidden sm:block">
+        <PaidStamp className="w-20 opacity-85" />
       </div>
     </section>
   );

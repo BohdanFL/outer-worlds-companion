@@ -35,13 +35,13 @@ export function BiographyCard({ character }: BioCardProps) {
       </p>
 
       {character.biometrics && (
-        <p className="mt-3 border-t border-[#1b1a17]/30 pt-2 font-mono text-[11px] font-semibold text-[#1b1a17]">
+        <p className="mt-3 border-t border-[#1b1a17]/30 pb-6 pt-2 pr-16 font-mono text-[11px] font-semibold text-[#1b1a17]">
           {character.biometrics}
         </p>
       )}
 
-      <div className="pointer-events-none absolute -bottom-7 left-3 hidden sm:block">
-        <HalcyonStamp className="h-20 w-20" />
+      <div className="pointer-events-none absolute -bottom-5 right-2 hidden sm:block">
+        <HalcyonStamp className="h-20 w-20 opacity-65" />
       </div>
     </section>
   );
