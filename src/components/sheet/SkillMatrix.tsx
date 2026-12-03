@@ -55,7 +55,7 @@ function SubPipIcon({
 
   if (shape === 'hex') {
     return (
-      <svg viewBox="0 0 28 20" className="h-[17px] w-[24px]">
+      <svg viewBox="0 0 28 20" className="h-[20px] w-[27px]">
         <polygon
           points="6,1.5 22,1.5 26.5,10 22,18.5 6,18.5 1.5,10"
           fill={fill}
@@ -69,7 +69,7 @@ function SubPipIcon({
   }
 
   return (
-    <svg viewBox="0 0 26 26" className="h-[22px] w-[22px]">
+    <svg viewBox="0 0 26 26" className="h-[25px] w-[25px]">
       <polygon
         points="13,1.5 16.4,5.4 21.6,5.4 21.6,10.6 24.5,13 21.6,15.4 21.6,20.6 16.4,20.6 13,24.5 9.6,20.6 4.4,20.6 4.4,15.4 1.5,13 4.4,10.6 4.4,5.4 9.6,5.4"
         fill={fill}
@@ -266,19 +266,19 @@ export function SkillMatrix({
                 }`}
               >
                 {/* Icon + 5 tall rectangular bars */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <div
-                    className="flex w-11 shrink-0 flex-col items-center justify-center text-[#16232e]"
+                    className="flex w-12 shrink-0 flex-col items-center justify-center text-[#16232e]"
                     title={`${skill.name} (${effValue}/${MAX_SKILL_LEVEL})`}
                   >
-                    <SkillIcon skillId={skill.id} className="h-9 w-9" />
-                    <span className="mt-0.5 max-w-[52px] truncate font-mono text-[8.5px] font-semibold leading-none text-[#16232e]/65">
+                    <SkillIcon skillId={skill.id} className="h-11 w-11" />
+                    <span className="mt-0.5 max-w-[54px] truncate font-mono text-[9px] font-semibold leading-none text-[#16232e]/65">
                       {skill.shortName}
                       {hasProfBonus ? ' ★' : ''}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-[5px]">
+                  <div className="flex items-center gap-[6px]">
                     {Array.from({ length: MAX_SKILL_LEVEL }).map((_, idx) => {
                       const pipNumber = idx + 1;
                       let fillState: 'empty' | 'bonus' | 'locked' | 'draft' = 'empty';
@@ -306,7 +306,7 @@ export function SkillMatrix({
                           title={`${skill.name}: ${effValue}/${MAX_SKILL_LEVEL}${
                             fillState === 'bonus' ? ' (Бонус професії)' : ''
                           }`}
-                          className={`h-[44px] w-[22px] rounded-[2px] border-[1.7px] transition ${
+                          className={`h-[52px] w-[26px] rounded-[2px] border-[1.8px] transition ${
                             canClick ? 'cursor-pointer hover:scale-[1.06]' : 'cursor-default'
                           } ${
                             fillState === 'draft'
@@ -330,7 +330,7 @@ export function SkillMatrix({
                 </div>
 
                 {/* Sub-skills stacked snugly beside the 5 bars */}
-                <div className="flex flex-1 flex-col gap-[3px] pl-1 sm:pl-1">
+                <div className="flex flex-1 flex-col gap-[4px] pl-1 sm:pl-1.5">
                   {skill.subSkills.map((subId) => {
                     const subDef = SUB_SKILL_MAP[subId];
                     const subProfBonus =
@@ -345,7 +345,7 @@ export function SkillMatrix({
                     return (
                       <div key={subId} className="flex items-center gap-1.5">
                         <div
-                          className="flex w-[112px] shrink-0 items-center justify-center gap-1 rounded-[2px] border-[1.4px] border-[#16232e] bg-white px-1.5 py-[2px] font-mono text-[10.5px] font-semibold leading-tight text-[#16232e]"
+                          className="flex w-[118px] shrink-0 items-center justify-center gap-1 rounded-[2px] border-[1.5px] border-[#16232e] bg-white px-2 py-[3px] font-mono text-[11.5px] font-semibold leading-tight text-[#16232e]"
                           title={
                             unlocked || isGm || isBlocked
                               ? `${subDef.name}: ${subEff}/${MAX_SKILL_LEVEL}`

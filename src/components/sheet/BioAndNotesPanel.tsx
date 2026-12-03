@@ -10,10 +10,10 @@ interface BioCardProps {
 
 export function BiographyCard({ character }: BioCardProps) {
   return (
-    <section className="relative pb-12">
-      {/* Peach lined card with folded dog-ear bottom-right corner */}
+    <section className="relative flex flex-1 flex-col pb-12">
+      {/* Peach lined card with folded dog-ear bottom-right corner — fills full vertical space even if empty */}
       <div
-        className="bio-card-v2 relative border-[2px] border-[#16232e] px-4 pb-6 pt-5 shadow-md"
+        className="bio-card-v2 relative flex min-h-[340px] flex-1 flex-col border-[2px] border-[#16232e] px-4 pb-6 pt-5 shadow-md"
         style={{
           clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%)',
         }}
@@ -22,12 +22,12 @@ export function BiographyCard({ character }: BioCardProps) {
           Автобіографія:
         </h3>
 
-        <p className="mt-1 whitespace-pre-wrap font-mono text-[11.5px] leading-[26px] text-[#16232e]">
-          {character.biography || 'Дані про біографію працівника відсутні в архіві Halcyon.'}
+        <p className="mt-1 flex-1 whitespace-pre-wrap font-mono text-[12px] leading-[26px] text-[#16232e]">
+          {character.biography || ''}
         </p>
 
         {character.biometrics && (
-          <p className="mt-3 border-t border-[#16232e]/35 pt-1.5 font-mono text-[11px] font-semibold text-[#16232e]">
+          <p className="mt-auto border-t border-[#16232e]/35 pt-2 font-mono text-[11.5px] font-semibold text-[#16232e]">
             {character.biometrics}
           </p>
         )}

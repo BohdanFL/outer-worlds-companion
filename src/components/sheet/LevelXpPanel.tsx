@@ -44,7 +44,7 @@ export function LevelXpPanel({ xp, stats, isGm, onChangeXp }: LevelXpPanelProps)
   };
 
   return (
-    <OrnateFrame className="w-full lg:ml-auto lg:max-w-[270px]">
+    <OrnateFrame className="w-full">
       <div className="bg-white font-mono text-[#16232e]">
         {/* Header matching original "Рівень: досвід" */}
         <div className="border-b-[1.5px] border-[#16232e] px-3 py-2 text-center">

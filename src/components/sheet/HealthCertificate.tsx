@@ -34,9 +34,9 @@ export function HealthCertificate({
   };
 
   return (
-    <section className="relative select-none pb-6">
+    <section className="relative select-none pb-1">
       {/* Real torn parchment slip with silver paperclip from original template */}
-      <div className="relative min-h-[220px] px-5 pb-9 pt-4 sm:px-6 sm:pt-5">
+      <div className="relative min-h-[205px] px-5 pb-7 pt-4 sm:px-6 sm:pt-4">
         <img
           src="/assets/health-slip-paper.png"
           alt=""

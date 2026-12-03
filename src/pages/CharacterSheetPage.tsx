@@ -190,7 +190,7 @@ export function CharacterSheetPage({
   };
 
   return (
-    <main className="mx-auto max-w-[1060px] px-2.5 pb-14 pt-3 sm:px-5 sm:py-6">
+    <main className="mx-auto max-w-[1120px] px-2.5 pb-14 pt-3 sm:px-5 sm:py-6">
       {/* GM return bar */}
       {isGm && onBackToGm && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border-2 border-[#1e4e5f] bg-[#1e4e5f] px-3.5 py-2 font-mono text-xs text-white shadow">
@@ -262,26 +262,26 @@ export function CharacterSheetPage({
         </div>
       </div>
 
-      {/* MAIN AUTHENTIC A4 WHITE CHARACTER SHEET (2-column asymmetric blueprint: 56% / 44%) */}
+      {/* MAIN AUTHENTIC A4 WHITE CHARACTER SHEET (2-column asymmetric blueprint: 58% / 42%) */}
       <article
         className={`a4-sheet relative border border-[#16232e]/15 px-3.5 pb-8 pt-4 sm:px-7 sm:pb-10 sm:pt-6 ${
           mobileTab === 'inventory' ? 'hidden lg:block' : 'block'
         }`}
       >
-        <div className="grid grid-cols-1 gap-x-5 gap-y-6 lg:grid-cols-[56%_44%]">
-          {/* ================= LEFT COLUMN (56%): Identity + Ruled Lines + 8x19 Skills + Signature ================= */}
+        <div className="grid grid-cols-1 gap-x-5 gap-y-6 lg:grid-cols-[58%_42%]">
+          {/* ================= LEFT COLUMN (58%): Identity + Ruled Lines + Larger 8x19 Skills + Signature ================= */}
           <div className="flex flex-col justify-between gap-5">
             {/* Upper-left sub-grid: Portrait (left) + Ruled Fields (center) */}
             <div
-              className={`grid grid-cols-1 gap-5 sm:grid-cols-[46%_54%] ${
+              className={`grid grid-cols-1 gap-5 sm:grid-cols-[45%_55%] ${
                 mobileTab === 'profile' ? 'grid' : 'hidden lg:grid'
               }`}
             >
               {/* Logo + Ornate Portrait + Scroll Nameplate */}
               <div className="flex flex-col items-center">
-                <OuterWorldsLogo className="w-[88%] max-w-[230px]" />
+                <OuterWorldsLogo className="w-[88%] max-w-[235px]" />
 
-                <OrnateFrame className="mt-2 w-full max-w-[225px]" innerClassName="overflow-hidden bg-[#d8d0c1]">
+                <OrnateFrame className="mt-2 w-full max-w-[230px]" innerClassName="overflow-hidden bg-[#d8d0c1]">
                   <div className="aspect-[4/5] w-full">
                     {character.portraitUrl ? (
                       <img
@@ -297,7 +297,7 @@ export function CharacterSheetPage({
                   </div>
                 </OrnateFrame>
 
-                <ScrollNameplate name={character.name} className="mt-2.5 w-full max-w-[230px]" />
+                <ScrollNameplate name={character.name} className="mt-2.5 w-full max-w-[235px]" />
 
                 {!isGm && (
                   <button
@@ -311,21 +311,30 @@ export function CharacterSheetPage({
                 )}
               </div>
 
-              {/* Center ruled lines: Profession, Archetype, Traits + useful blocks on empty lines */}
-              <div className="flex flex-col justify-start gap-2.5 pt-2 font-mono text-[#16232e] sm:pt-7">
-                <div className="border-b border-[#16232e]/80 pb-1 text-[14px]">
+              {/* Center ruled lines: Profession, Archetype, Traits (bonuses ONLY as hover tooltips!) + Bits + Injuries */}
+              <div className="flex flex-col justify-start gap-3 pt-2 font-mono text-[#16232e] sm:pt-8">
+                <div className="border-b border-[#16232e]/80 pb-1 text-[14.5px]">
                   <span className="font-normal">Професія: </span>
-                  <span className="font-bold">
+                  <span className="group relative inline-block cursor-help font-bold underline decoration-[#1e4e5f]/40 decoration-dotted underline-offset-4">
                     {profession?.name ?? character.professionId}
+                    {profession && (
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none invisible absolute left-0 top-full z-40 mt-1.5 w-60 rounded border border-[#16232e] bg-[#1e2629] px-2.5 py-1.5 text-[11px] font-normal leading-snug text-[#faf7f0] opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100"
+                      >
+                        <strong className="text-[#e8a317]">{profession.name}:</strong>{' '}
+                        {profession.bonusText}
+                      </span>
+                    )}
                   </span>
                 </div>
 
-                <div className="border-b border-[#16232e]/80 pb-1 text-[14px]">
+                <div className="border-b border-[#16232e]/80 pb-1 text-[14.5px]">
                   <span className="font-normal">Архетип: </span>
                   <span className="font-bold">{character.archetype || '—'}</span>
                 </div>
 
-                <div className="border-b border-[#16232e]/80 pb-1.5 text-[13.5px] leading-relaxed">
+                <div className="border-b border-[#16232e]/80 pb-2 text-[14px] leading-relaxed">
                   <span className="font-normal">Риси: </span>
                   {traits.length === 0 ? (
                     <span className="italic text-[#16232e]/50">не вказано</span>
@@ -333,15 +342,29 @@ export function CharacterSheetPage({
                     <span>
                       {traits.map((t, i) => (
                         <span key={t.id}>
-                          <span
-                            title={t.description}
-                            className={`cursor-help font-bold ${
-                              t.polarity === 'negative'
-                                ? 'underline decoration-red-600 decoration-2 underline-offset-2'
-                                : ''
-                            }`}
-                          >
-                            {t.name}
+                          <span className="group relative inline-block cursor-help font-bold">
+                            <span
+                              className={
+                                t.polarity === 'negative'
+                                  ? 'underline decoration-red-600 decoration-2 underline-offset-2'
+                                  : 'underline decoration-[#16232e]/35 decoration-dotted underline-offset-4'
+                              }
+                            >
+                              {t.name}
+                            </span>
+                            <span
+                              role="tooltip"
+                              className="pointer-events-none invisible absolute left-0 top-full z-40 mt-1.5 w-64 rounded border border-[#16232e] bg-[#1e2629] px-2.5 py-1.5 text-[11px] font-normal leading-snug text-[#faf7f0] opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100"
+                            >
+                              <strong
+                                className={
+                                  t.polarity === 'negative' ? 'text-red-300' : 'text-[#e8a317]'
+                                }
+                              >
+                                {t.name}:
+                              </strong>{' '}
+                              {t.description}
+                            </span>
                           </span>
                           {i < traits.length - 1 ? ', ' : ''}
                         </span>
@@ -350,35 +373,18 @@ export function CharacterSheetPage({
                   )}
                 </div>
 
-                {/* Passive bonuses written cleanly on the ruled lines below Traits */}
-                <div className="border-b border-[#16232e]/70 pb-2 text-[11px] leading-[1.45] text-[#16232e]/85">
-                  {profession && (
-                    <p>
-                      <strong className="text-[#1e4e5f]">{profession.name}:</strong>{' '}
-                      {profession.bonusText}
-                    </p>
-                  )}
-                  {traits.map((t) => (
-                    <p key={t.id} className="mt-0.5">
-                      <strong className={t.polarity === 'negative' ? 'text-red-900' : ''}>
-                        {t.name}:
-                      </strong>{' '}
-                      {t.description}
-                    </p>
-                  ))}
-                </div>
-
                 {/* Compact Bits & Active Injuries integrated directly into the ruled zone */}
-                <BitsCounter bits={character.bits} onChangeBits={handleBitsChange} />
-
-                <InjuriesPanel
-                  injuries={character.injuries}
-                  onChangeInjuries={handleInjuriesChange}
-                />
+                <div className="mt-1 space-y-3">
+                  <BitsCounter bits={character.bits} onChangeBits={handleBitsChange} />
+                  <InjuriesPanel
+                    injuries={character.injuries}
+                    onChangeInjuries={handleInjuriesChange}
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Dense 8x19 Skill Matrix directly beneath header */}
+            {/* Enlarged 8x19 Skill Matrix */}
             <div className={mobileTab === 'skills' ? 'block' : 'hidden lg:block'}>
               <SkillMatrix
                 character={character}
@@ -399,9 +405,9 @@ export function CharacterSheetPage({
             </div>
           </div>
 
-          {/* ================= RIGHT COLUMN (44%): Health Slip + Level Table + Corp & Armor + Bio Card ================= */}
+          {/* ================= RIGHT COLUMN (42%): Health Slip + Snug Levels + Stamp & Centered Armor + Full-Height Bio ================= */}
           <div
-            className={`flex flex-col justify-between gap-4 ${
+            className={`flex flex-col ${
               mobileTab === 'profile' ? 'flex' : 'hidden lg:flex'
             }`}
           >
@@ -415,8 +421,8 @@ export function CharacterSheetPage({
               />
             </div>
 
-            {/* Ornate Level/XP Table aligned right beneath Health Certificate */}
-            <div className="px-1">
+            {/* Ornate Level/XP Table tucked snug directly beneath Health Certificate, right-aligned */}
+            <div className="relative z-10 mt-1 lg:-mt-1 lg:ml-auto lg:w-[252px]">
               <LevelXpPanel
                 xp={character.xp}
                 stats={stats}
@@ -425,21 +431,26 @@ export function CharacterSheetPage({
               />
             </div>
 
-            {/* Corporation Seal + 5 Armor Stars side by side directly on white paper */}
-            <div className="flex flex-wrap items-end justify-between gap-3 py-1">
-              <CorporationStamp corporation={character.corporation} className="w-40 sm:w-44" />
-              <ArmorStars armor={character.armor} onChangeArmor={handleArmorChange} />
+            {/* Corporation Stamp tucked between SkillMatrix (left) & lower LevelXpPanel (right) + ArmorStars centered with LevelXpPanel */}
+            <div className="relative mt-2 flex flex-wrap items-end justify-between gap-2 lg:flex-nowrap">
+              <div className="flex items-end lg:-ml-4 lg:-mt-20 lg:w-[175px] lg:shrink-0">
+                <CorporationStamp corporation={character.corporation} className="w-36 sm:w-44" />
+              </div>
+
+              <div className="flex flex-1 justify-center lg:ml-auto lg:w-[252px] lg:flex-none">
+                <ArmorStars armor={character.armor} onChangeArmor={handleArmorChange} />
+              </div>
             </div>
 
-            {/* Pinned Peach Autobiography Card + Overlapping Circular Halcyon Stamp */}
-            <div className="mt-1 lg:-mr-3">
+            {/* Pinned Peach Autobiography Card — lifted close and fills full vertical height even when empty */}
+            <div className="mt-3 flex flex-1 flex-col lg:-mr-3">
               <BiographyCard character={character} />
             </div>
           </div>
         </div>
       </article>
 
-      {/* APPENDIX SHEET №1: Inventory & Personal Notes (below main A4 sheet so A4 proportions stay pure) */}
+      {/* APPENDIX SHEET №1: Inventory & Personal Notes */}
       <div
         className={`${
           mobileTab === 'inventory' ? 'block' : 'hidden lg:block'
