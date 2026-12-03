@@ -472,35 +472,35 @@ export function CharacterSheetPage({
                             />
                         </div>
 
-                        {/* Ornate Level/XP Table tucked snug directly beneath Health Certificate, right-aligned */}
-                        <div className="relative z-10 mt-5 lg:ml-auto lg:w-[252px]">
-                            <LevelXpPanel
-                                xp={character.xp}
-                                stats={stats}
-                                isGm={isGm}
-                                onChangeXp={handleXpChange}
-                            />
-                        </div>
-
-                        {/* Corporation Stamp tucked between SkillMatrix (left) & lower LevelXpPanel (right) + ArmorStars centered with LevelXpPanel */}
-                        <div className="relative mt-8 flex flex-wrap items-end justify-between gap-2 lg:flex-nowrap">
-                            <div className="flex items-end lg:-ml-4 lg:-mt-20 lg:w-[175px] lg:shrink-0">
+                        {/* Middle-right 2-col sub-grid: Corporation Stamp (left pocket beside lower Level Table) + Level Table & Centered Armor (right 252px track) */}
+                        <div className="relative z-10 mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_252px] lg:gap-x-2">
+                            {/* Left pocket: Corporation Stamp lifted cleanly between SkillMatrix and lower rows of LevelXpPanel */}
+                            <div className="order-2 flex items-center justify-center lg:order-1 lg:items-end lg:pb-10 lg:mr-4">
                                 <CorporationStamp
                                     corporation={character.corporation}
                                     className="w-36 sm:w-44"
                                 />
                             </div>
 
-                            <div className="flex flex-1 justify-center lg:ml-auto lg:w-[252px] lg:flex-none">
-                                <ArmorStars
-                                    armor={character.armor}
-                                    onChangeArmor={handleArmorChange}
+                            {/* Right 252px track: LevelXpPanel + ArmorStars strictly centered directly underneath */}
+                            <div className="order-1 flex flex-col gap-3 lg:order-2">
+                                <LevelXpPanel
+                                    xp={character.xp}
+                                    stats={stats}
+                                    isGm={isGm}
+                                    onChangeXp={handleXpChange}
                                 />
+                                <div className="flex justify-center">
+                                    <ArmorStars
+                                        armor={character.armor}
+                                        onChangeArmor={handleArmorChange}
+                                    />
+                                </div>
                             </div>
                         </div>
 
                         {/* Pinned Peach Autobiography Card — lifted close and fills full vertical height even when empty */}
-                        <div className="mt-8 flex flex-1 flex-col">
+                        <div className="mt-4 flex flex-1 flex-col">
                             <BiographyCard character={character} />
                         </div>
                     </div>
