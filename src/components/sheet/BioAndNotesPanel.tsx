@@ -1,16 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import {
-  Backpack,
-  Coins,
-  Eye,
-  EyeOff,
-  Fingerprint,
-  NotebookPen,
-  Pin,
-} from 'lucide-react';
+import { Backpack, Coins, Eye, EyeOff, NotebookPen } from 'lucide-react';
 import { useDebouncedSave } from '../../hooks/useDebouncedSave';
 import type { CharacterDoc } from '../../domain/types';
-import { HalcyonStamp } from './HalcyonStamps';
+import { HalcyonStamp, RedPin } from './HalcyonStamps';
 
 interface BioCardProps {
   character: CharacterDoc;
@@ -18,30 +10,46 @@ interface BioCardProps {
 
 export function BiographyCard({ character }: BioCardProps) {
   return (
-    <section className="bio-card relative rounded-sm border-2 border-[#1b1a17] p-4 shadow-md">
+    <section className="relative pb-12">
+      {/* Peach lined card with folded dog-ear bottom-right corner */}
       <div
-        className="pointer-events-none absolute -top-2.5 left-3 -rotate-12 text-red-700 drop-shadow"
-        aria-hidden="true"
+        className="bio-card-v2 relative border-[2px] border-[#16232e] px-4 pb-6 pt-5 shadow-md"
+        style={{
+          clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%)',
+        }}
       >
-        <Pin className="h-6 w-6 fill-red-600" />
+        <h3 className="font-mono text-[13px] font-bold uppercase tracking-wider text-[#16232e]">
+          Автобіографія:
+        </h3>
+
+        <p className="mt-1 whitespace-pre-wrap font-mono text-[11.5px] leading-[26px] text-[#16232e]">
+          {character.biography || 'Дані про біографію працівника відсутні в архіві Halcyon.'}
+        </p>
+
+        {character.biometrics && (
+          <p className="mt-3 border-t border-[#16232e]/35 pt-1.5 font-mono text-[11px] font-semibold text-[#16232e]">
+            {character.biometrics}
+          </p>
+        )}
+
+        {/* Folded dog-ear triangle (#cab6ad) */}
+        <svg
+          viewBox="0 0 28 28"
+          className="pointer-events-none absolute bottom-0 right-0 h-[28px] w-[28px]"
+          aria-hidden="true"
+        >
+          <polygon points="0,28 28,0 2,2" fill="#cab6ad" stroke="#16232e" strokeWidth="2" />
+        </svg>
       </div>
 
-      <h3 className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-[#1b1a17]">
-        Автобіографія:
-      </h3>
+      {/* Real glossy red pushpin with CSS drop-shadow at top-left */}
+      <div className="pointer-events-none absolute -top-3 left-1.5 z-20">
+        <RedPin className="w-8" />
+      </div>
 
-      <p className="mt-2 whitespace-pre-wrap font-mono text-xs leading-[28px] text-[#1b1a17]">
-        {character.biography || 'Дані про біографію працівника відсутні в архіві Halcyon.'}
-      </p>
-
-      {character.biometrics && (
-        <p className="mt-3 border-t border-[#1b1a17]/30 pb-6 pt-2 pr-16 font-mono text-[11px] font-semibold text-[#1b1a17]">
-          {character.biometrics}
-        </p>
-      )}
-
-      <div className="pointer-events-none absolute -bottom-5 right-2 hidden sm:block">
-        <HalcyonStamp className="h-20 w-20 opacity-65" />
+      {/* Circular Halcyon distressed ink stamp overlapping bottom-left onto white sheet */}
+      <div className="pointer-events-none absolute -bottom-1 -left-5 z-20">
+        <HalcyonStamp className="h-32 w-32 opacity-85" />
       </div>
     </section>
   );
@@ -49,24 +57,26 @@ export function BiographyCard({ character }: BioCardProps) {
 
 export function SignatureBlock({ character }: { character: CharacterDoc }) {
   return (
-    <div className="flex flex-wrap items-end gap-4 pt-2 font-mono">
+    <div className="flex flex-col items-start gap-2.5 pt-2 font-mono">
       {character.hasFingerprint && (
-        <div className="flex h-20 w-16 flex-col items-center justify-center rounded-sm border border-[#1b1a17]/60 bg-white/80 p-1 text-[#1b1a17]/70">
-          <Fingerprint className="h-14 w-14 stroke-[1.2]" />
-        </div>
+        <img
+          src="/assets/fingerprint.png"
+          alt="Відбиток пальця"
+          className="h-24 w-auto select-none object-contain mix-blend-multiply"
+          draggable={false}
+        />
       )}
       <div className="flex items-end gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#1b1a17]/75">
-          Підпис:
-        </span>
+        <span className="text-sm font-semibold text-[#16232e]">Підпис:</span>
         {character.signatureUrl ? (
           <img
             src={character.signatureUrl}
             alt={`Підпис ${character.name}`}
-            className="h-12 max-w-[140px] object-contain mix-blend-multiply"
+            className="h-12 max-w-[140px] select-none object-contain mix-blend-multiply"
+            draggable={false}
           />
         ) : (
-          <span className="border-b border-[#1b1a17] px-4 pb-0.5 font-serif text-lg italic text-[#1b1a17]/80">
+          <span className="border-b border-[#16232e] px-4 pb-0.5 font-serif text-lg italic text-[#16232e]/85">
             {character.name}
           </span>
         )}
@@ -114,11 +124,11 @@ export function BitsCounter({ bits, onChangeBits }: BitsCounterProps) {
   };
 
   return (
-    <section className="rounded-sm border-2 border-[#1b1a17]/80 bg-[#faf7f0] p-3.5 font-mono">
+    <div className="border-b border-[#16232e]/70 pb-2 font-mono">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wider text-amber-900">
-          <Coins className="h-4 w-4 text-amber-600" />
-          Біти (валюта)
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#16232e]">
+          <Coins className="h-3.5 w-3.5 text-amber-700" />
+          Біти:
         </span>
 
         {editing ? (
@@ -134,7 +144,7 @@ export function BitsCounter({ bits, onChangeBits }: BitsCounterProps) {
               value={directValue}
               onChange={(e) => setDirectValue(e.target.value)}
               onBlur={commitDirect}
-              className="w-24 rounded border border-[#1b1a17] bg-white px-2 py-0.5 text-right text-lg font-bold"
+              className="w-20 rounded border border-[#16232e] bg-white px-1.5 py-0 text-right text-sm font-bold"
             />
           </form>
         ) : (
@@ -144,21 +154,21 @@ export function BitsCounter({ bits, onChangeBits }: BitsCounterProps) {
               setDirectValue(String(bits));
               setEditing(true);
             }}
-            title="Натисніть, щоб ввести точний баланс бітів"
-            className="font-display text-2xl font-bold text-[#1b1a17] hover:underline"
+            title="Натисніть, щоб ввести точну суму бітів"
+            className="text-sm font-bold text-[#16232e] hover:underline"
           >
-            {bits} <span className="text-xs text-[#1b1a17]/60">біт.</span>
+            {bits} <span className="text-[11px] font-normal opacity-65">біт.</span>
           </button>
         )}
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {[-50, -10, 10, 50].map((val) => (
+      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+        {[-10, 10, 50].map((val) => (
           <button
             key={val}
             type="button"
             onClick={() => applyDelta(val)}
-            className={`rounded border px-2 py-1 text-[11px] font-bold transition ${
+            className={`rounded border px-1.5 py-0.5 text-[10px] font-bold transition ${
               val < 0
                 ? 'border-red-900/25 bg-red-50 text-red-900 hover:bg-red-100'
                 : 'border-amber-900/25 bg-amber-50 text-amber-950 hover:bg-amber-100'
@@ -173,19 +183,19 @@ export function BitsCounter({ bits, onChangeBits }: BitsCounterProps) {
             type="number"
             value={deltaInput}
             onChange={(e) => setDeltaInput(e.target.value)}
-            placeholder="+/- сума"
-            className="w-full min-w-[76px] rounded border border-[#1b1a17]/35 bg-white px-2 py-1 text-xs focus:border-[#1e4e5f] focus:outline-none"
+            placeholder="+/-"
+            className="w-full min-w-[48px] rounded border border-[#16232e]/30 bg-white px-1.5 py-0.5 text-[11px] focus:border-[#1e4e5f] focus:outline-none"
           />
           <button
             type="submit"
             disabled={!deltaInput.trim()}
-            className="rounded bg-[#1e2629] px-2.5 py-1 text-xs font-bold text-[#e8a317] disabled:opacity-40"
+            className="rounded bg-[#16232e] px-2 py-0.5 text-[10px] font-bold text-[#e8a317] disabled:opacity-35"
           >
             OK
           </button>
         </form>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -212,77 +222,88 @@ export function InventoryAndNotesPanel({
   const renderStatus = (status: 'idle' | 'saving' | 'saved' | 'error') => {
     if (status === 'saving') return <span className="text-amber-700">Збереження...</span>;
     if (status === 'saved') return <span className="text-emerald-800">Збережено ✓</span>;
-    if (status === 'error') return <span className="text-red-700">Помилка збереження</span>;
-    return <span className="text-[#1b1a17]/40">Автозбереження</span>;
+    if (status === 'error') return <span className="text-red-700">Помилка</span>;
+    return <span className="text-[#16232e]/45">Автозбереження</span>;
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <section className="rounded-sm border-2 border-[#1b1a17]/80 bg-[#faf7f0] p-3.5 font-mono">
-        <div className="mb-2 flex items-center justify-between border-b border-[#1b1a17]/20 pb-1.5">
-          <h3 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wider text-[#1e4e5f]">
-            <Backpack className="h-4 w-4" />
-            Інвентар
-          </h3>
-          <span className="text-[11px]">{renderStatus(invState.status)}</span>
-        </div>
-        <textarea
-          rows={6}
-          value={invState.value}
-          onChange={(e) => invState.setValue(e.target.value)}
-          placeholder="Зброя, набої, інгалятори, ключі, витратники..."
-          className="w-full resize-y rounded border border-[#1b1a17]/25 bg-white/85 p-2.5 text-xs leading-relaxed focus:border-[#1e4e5f] focus:outline-none"
-        />
-      </section>
+    <section className="paper-card rounded-sm border-2 border-[#16232e] p-4 shadow-md sm:p-6">
+      <div className="mb-4 flex items-center justify-between border-b-2 border-[#16232e] pb-2">
+        <h2 className="font-display text-base font-bold uppercase tracking-widest text-[#16232e]">
+          Додаток №1 — Майно та особисті нотатки працівника
+        </h2>
+        <span className="hidden font-mono text-[10px] uppercase tracking-wider text-[#16232e]/55 sm:inline">
+          Форма HLC-104B
+        </span>
+      </div>
 
-      <section className="rounded-sm border-2 border-[#1b1a17]/80 bg-[#faf7f0] p-3.5 font-mono">
-        <div className="mb-2 flex items-center justify-between border-b border-[#1b1a17]/20 pb-1.5">
-          <h3 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wider text-[#1e4e5f]">
-            <NotebookPen className="h-4 w-4" />
-            Особистий нотатник
-          </h3>
-          {isGm ? (
-            <button
-              type="button"
-              onClick={() => setGmShowNotes((v) => !v)}
-              className="inline-flex items-center gap-1 rounded border border-[#1b1a17]/25 px-2 py-0.5 text-[11px] font-semibold hover:bg-black/5"
-            >
-              {gmShowNotes ? (
-                <>
-                  <EyeOff className="h-3 w-3" /> Сховати
-                </>
-              ) : (
-                <>
-                  <Eye className="h-3 w-3" /> Показати нотатник гравця
-                </>
-              )}
-            </button>
-          ) : (
-            <span className="text-[11px]">{renderStatus(notesState.status)}</span>
-          )}
-        </div>
-
-        {isGm && !gmShowNotes ? (
-          <div className="flex h-36 flex-col items-center justify-center rounded border border-dashed border-[#1b1a17]/25 bg-[#f2e8d5]/40 p-4 text-center text-xs text-[#1b1a17]/65">
-            <p>Особисті нотатки гравця приховано за замовчуванням.</p>
-            <button
-              type="button"
-              onClick={() => setGmShowNotes(true)}
-              className="mt-2 rounded border border-[#1b1a17]/30 bg-white px-3 py-1 text-[11px] font-semibold text-[#1b1a17] hover:bg-[#f2e8d5]"
-            >
-              Відкрити нотатник гравця
-            </button>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="font-mono">
+          <div className="mb-1.5 flex items-center justify-between">
+            <h3 className="flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-wider text-[#1e4e5f]">
+              <Backpack className="h-4 w-4" />
+              Інвентар
+            </h3>
+            <span className="text-[11px]">{renderStatus(invState.status)}</span>
           </div>
-        ) : (
           <textarea
             rows={6}
-            value={notesState.value}
-            onChange={(e) => notesState.setValue(e.target.value)}
-            placeholder="Імена NPC, квести, коди терміналів, теорії..."
-            className="w-full resize-y rounded border border-[#1b1a17]/25 bg-white/85 p-2.5 text-xs leading-relaxed focus:border-[#1e4e5f] focus:outline-none"
+            value={invState.value}
+            onChange={(e) => invState.setValue(e.target.value)}
+            placeholder="Зброя, набої, інгалятори, ключі, витратники..."
+            className="w-full resize-y rounded-sm border border-[#16232e]/35 bg-white p-2.5 text-xs leading-relaxed focus:border-[#1e4e5f] focus:outline-none"
           />
-        )}
-      </section>
-    </div>
+        </div>
+
+        <div className="font-mono">
+          <div className="mb-1.5 flex items-center justify-between">
+            <h3 className="flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-wider text-[#1e4e5f]">
+              <NotebookPen className="h-4 w-4" />
+              Особистий нотатник
+            </h3>
+            {isGm ? (
+              <button
+                type="button"
+                onClick={() => setGmShowNotes((v) => !v)}
+                className="inline-flex items-center gap-1 rounded border border-[#16232e]/25 bg-white px-2 py-0.5 text-[11px] font-semibold hover:bg-black/5"
+              >
+                {gmShowNotes ? (
+                  <>
+                    <EyeOff className="h-3 w-3" /> Сховати
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3 w-3" /> Нотатник гравця
+                  </>
+                )}
+              </button>
+            ) : (
+              <span className="text-[11px]">{renderStatus(notesState.status)}</span>
+            )}
+          </div>
+
+          {isGm && !gmShowNotes ? (
+            <div className="flex h-36 flex-col items-center justify-center rounded-sm border border-dashed border-[#16232e]/30 bg-white/60 p-4 text-center text-xs text-[#16232e]/65">
+              <p>Особисті нотатки гравця приховано за замовчуванням.</p>
+              <button
+                type="button"
+                onClick={() => setGmShowNotes(true)}
+                className="mt-2 rounded border border-[#16232e]/35 bg-white px-3 py-1 text-[11px] font-semibold text-[#16232e] hover:bg-[#f2e8d5]"
+              >
+                Відкрити нотатник гравця
+              </button>
+            </div>
+          ) : (
+            <textarea
+              rows={6}
+              value={notesState.value}
+              onChange={(e) => notesState.setValue(e.target.value)}
+              placeholder="Імена NPC, квести, коди терміналів, теорії..."
+              className="w-full resize-y rounded-sm border border-[#16232e]/35 bg-white p-2.5 text-xs leading-relaxed focus:border-[#1e4e5f] focus:outline-none"
+            />
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

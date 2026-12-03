@@ -9,7 +9,7 @@ interface InjuriesPanelProps {
 
 export function InjuriesPanel({ injuries, onChangeInjuries }: InjuriesPanelProps) {
   const [customText, setCustomText] = useState('');
-  const [selectedPreset, setSelectedPreset] = useState('');
+  const [showAdd, setShowAdd] = useState(false);
 
   const addInjury = (label: string) => {
     const trimmed = label.trim();
@@ -23,9 +23,7 @@ export function InjuriesPanel({ injuries, onChangeInjuries }: InjuriesPanelProps
     if (customText.trim()) {
       addInjury(customText);
       setCustomText('');
-    } else if (selectedPreset) {
-      addInjury(selectedPreset);
-      setSelectedPreset('');
+      setShowAdd(false);
     }
   };
 
@@ -36,27 +34,34 @@ export function InjuriesPanel({ injuries, onChangeInjuries }: InjuriesPanelProps
   };
 
   return (
-    <section className="rounded-sm border-2 border-[#1b1a17]/80 bg-[#faf7f0] p-3.5 font-mono">
-      <div className="mb-2.5 flex items-center justify-between border-b border-[#1b1a17]/20 pb-2">
-        <h3 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wider text-red-900">
-          <Bandage className="h-4 w-4" />
-          Активні травми
-        </h3>
-        <span className="rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-900">
-          {injuries.length}
+    <div className="border-b border-[#16232e]/70 pb-2 font-mono">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-red-900">
+          <Bandage className="h-3.5 w-3.5" />
+          Травми ({injuries.length}):
         </span>
+        <button
+          type="button"
+          onClick={() => setShowAdd((v) => !v)}
+          className="inline-flex items-center gap-0.5 rounded border border-red-900/30 bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-900 transition hover:bg-red-100"
+        >
+          <Plus className="h-3 w-3" />
+          {showAdd ? 'Згорнути' : 'Додати'}
+        </button>
       </div>
 
-      {injuries.length === 0 ? (
-        <p className="mb-3 text-xs italic text-[#1b1a17]/55">
-          Активних травм немає — працівник придатний до експлуатації.
+      {injuries.length === 0 && !showAdd && (
+        <p className="mt-1 text-[11px] italic text-[#16232e]/50">
+          Без активних травм
         </p>
-      ) : (
-        <ul className="mb-3 flex flex-wrap gap-1.5">
+      )}
+
+      {injuries.length > 0 && (
+        <ul className="mt-1.5 flex flex-wrap gap-1">
           {injuries.map((injury, idx) => (
             <li
               key={`${injury}-${idx}`}
-              className="inline-flex items-center gap-1.5 rounded border border-red-400 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-950"
+              className="inline-flex items-center gap-1 rounded border border-red-400 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-950"
             >
               <span>{injury}</span>
               <button
@@ -72,45 +77,47 @@ export function InjuriesPanel({ injuries, onChangeInjuries }: InjuriesPanelProps
         </ul>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
-        <select
-          value={selectedPreset}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val) {
-              addInjury(val);
-              setSelectedPreset('');
-            }
-          }}
-          aria-label="Швидкий вибір травми з таблиці к20"
-          className="rounded border border-[#1b1a17]/35 bg-white px-2.5 py-1.5 text-xs focus:border-[#1e4e5f] focus:outline-none sm:w-56"
-        >
-          <option value="">+ З таблиці к20...</option>
-          {INJURY_TABLE_D20.map((row) => (
-            <option key={row.roll} value={`${row.name} (к20: ${row.roll})`}>
-              [{row.roll}] {row.name}
-            </option>
-          ))}
-        </select>
-
-        <div className="flex flex-1 gap-1.5">
-          <input
-            type="text"
-            value={customText}
-            onChange={(e) => setCustomText(e.target.value)}
-            placeholder="Або введіть травму вручну..."
-            className="w-full rounded border border-[#1b1a17]/35 bg-white px-2.5 py-1.5 text-xs focus:border-[#1e4e5f] focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={!customText.trim() && !selectedPreset}
-            className="inline-flex shrink-0 items-center gap-1 rounded bg-red-800 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-red-900 disabled:opacity-40"
+      {showAdd && (
+        <div className="mt-2 space-y-1.5">
+          <select
+            defaultValue=""
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val) {
+                addInjury(val);
+                e.target.value = '';
+                setShowAdd(false);
+              }
+            }}
+            aria-label="Швидкий вибір травми з таблиці к20"
+            className="w-full rounded border border-[#16232e]/35 bg-white px-2 py-1 text-[11px] focus:border-[#1e4e5f] focus:outline-none"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Додати
-          </button>
+            <option value="">+ Обрати з таблиці к20...</option>
+            {INJURY_TABLE_D20.map((row) => (
+              <option key={row.roll} value={`${row.name} (к20: ${row.roll})`}>
+                [{row.roll}] {row.name}
+              </option>
+            ))}
+          </select>
+
+          <form onSubmit={handleSubmit} className="flex gap-1">
+            <input
+              type="text"
+              value={customText}
+              onChange={(e) => setCustomText(e.target.value)}
+              placeholder="Або введіть травму..."
+              className="w-full rounded border border-[#16232e]/35 bg-white px-2 py-1 text-[11px] focus:border-[#1e4e5f] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!customText.trim()}
+              className="shrink-0 rounded bg-red-800 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-red-900 disabled:opacity-40"
+            >
+              OK
+            </button>
+          </form>
         </div>
-      </form>
-    </section>
+      )}
+    </div>
   );
 }

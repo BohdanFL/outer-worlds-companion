@@ -51,17 +51,17 @@ function SubPipIcon({
           : '#ffffff';
 
   const fillOpacity = fillState === 'draft' ? 0.55 : 1;
-  const stroke = fillState === 'draft' ? '#c82333' : '#1b1a17';
+  const stroke = fillState === 'draft' ? '#c82333' : '#16232e';
 
   if (shape === 'hex') {
     return (
-      <svg viewBox="0 0 28 22" className="h-5 w-6">
+      <svg viewBox="0 0 28 20" className="h-[17px] w-[24px]">
         <polygon
-          points="6,2 22,2 26,11 22,20 6,20 2,11"
+          points="6,1.5 22,1.5 26.5,10 22,18.5 6,18.5 1.5,10"
           fill={fill}
           fillOpacity={fillOpacity}
           stroke={stroke}
-          strokeWidth={fillState === 'draft' ? '2.2' : '1.7'}
+          strokeWidth={fillState === 'draft' ? '2.1' : '1.5'}
           strokeDasharray={fillState === 'draft' ? '3 2' : undefined}
         />
       </svg>
@@ -69,13 +69,13 @@ function SubPipIcon({
   }
 
   return (
-    <svg viewBox="0 0 26 26" className="h-5 w-5">
+    <svg viewBox="0 0 26 26" className="h-[22px] w-[22px]">
       <polygon
         points="13,1.5 16.4,5.4 21.6,5.4 21.6,10.6 24.5,13 21.6,15.4 21.6,20.6 16.4,20.6 13,24.5 9.6,20.6 4.4,20.6 4.4,15.4 1.5,13 4.4,10.6 4.4,5.4 9.6,5.4"
         fill={fill}
         fillOpacity={fillOpacity}
         stroke={stroke}
-        strokeWidth={fillState === 'draft' ? '2.1' : '1.6'}
+        strokeWidth={fillState === 'draft' ? '2.0' : '1.5'}
         strokeDasharray={fillState === 'draft' ? '3 2' : undefined}
       />
     </svg>
@@ -172,31 +172,30 @@ export function SkillMatrix({
   };
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1b1a17] pb-2 font-mono">
-        <div>
-          <h3 className="font-display text-lg font-bold uppercase tracking-wider">
-            Матриця навичок
-          </h3>
-          <p className="text-[11px] text-[#1b1a17]/70">
-            Витрачено: <strong>{stats.spentPoints}</strong> / {stats.totalPoints} очк.
-            {isGm && (
-              <span className="ml-2 rounded bg-[#1e4e5f] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                РЕЖИМ GM: ВІЛЬНЕ РЕДАГУВАННЯ
-              </span>
-            )}
-          </p>
+    <section className="space-y-2">
+      {/* Subtle interactive status strip (only shows points & GM badge) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1 font-mono text-[11px]">
+        <div className="flex items-center gap-2 text-[#16232e]/70">
+          <span>
+            Очки навичок: <strong className="text-[#16232e]">{stats.spentPoints}</strong>/
+            {stats.totalPoints}
+          </span>
+          {isGm && (
+            <span className="rounded bg-[#1e4e5f] px-1.5 py-0.5 text-[10px] font-bold text-white">
+              GM: ВІЛЬНЕ РЕДАГУВАННЯ
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+        <div className="flex items-center gap-1.5">
           {stats.unspentPoints > 0 && !isGm && (
-            <span className="inline-flex items-center gap-1 rounded border border-amber-500 bg-amber-100 px-2.5 py-1 font-bold text-amber-950">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 rounded border border-amber-500 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+              <Sparkles className="h-3 w-3" />
               Доступно: {stats.unspentPoints}
             </span>
           )}
           {stats.unspentPoints < 0 && (
-            <span className="rounded border border-red-400 bg-red-100 px-2 py-1 font-bold text-red-900">
+            <span className="rounded border border-red-400 bg-red-100 px-2 py-0.5 font-bold text-red-900">
               Перевитрата: {Math.abs(stats.unspentPoints)}
             </span>
           )}
@@ -204,24 +203,23 @@ export function SkillMatrix({
       </div>
 
       {hasDraft && !isGm && (
-        <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 rounded border-2 border-[#1b1a17] bg-[#1e2629] px-3.5 py-2.5 font-mono text-xs text-[#faf7f0] shadow-lg">
+        <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 rounded border-2 border-[#16232e] bg-[#1e2629] px-3 py-2 font-mono text-xs text-[#faf7f0] shadow-lg">
           <span>
-            Чернетка прокачування: <strong className="text-[#e8a317]">+{stats.spentDraftPoints}</strong>{' '}
-            очк. (після підтвердження зафіксується)
+            Чернетка: <strong className="text-[#e8a317]">+{stats.spentDraftPoints}</strong> очк.
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onResetDraft}
-              className="inline-flex items-center gap-1 rounded border border-[#faf7f0]/30 px-2.5 py-1 text-xs hover:bg-[#faf7f0]/15"
+              className="inline-flex items-center gap-1 rounded border border-[#faf7f0]/30 px-2 py-1 text-[11px] hover:bg-[#faf7f0]/15"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
               Скинути
             </button>
             <button
               type="button"
               onClick={onConfirmDraft}
-              className="inline-flex items-center gap-1 rounded bg-[#e8a317] px-3 py-1 text-xs font-bold text-[#1b1a17] transition hover:bg-[#f5b935]"
+              className="inline-flex items-center gap-1 rounded bg-[#e8a317] px-2.5 py-1 text-[11px] font-bold text-[#16232e] transition hover:bg-[#f5b935]"
             >
               <Check className="h-3.5 w-3.5" />
               Підтвердити прокачування
@@ -230,7 +228,8 @@ export function SkillMatrix({
         </div>
       )}
 
-      <div className="space-y-2.5">
+      {/* Dense 8-row matrix directly on white A4 paper — no per-row cards! */}
+      <div className="space-y-2">
         {MAIN_SKILLS.map((skill) => {
           const isBlocked = stats.blockedMainSet.has(skill.id);
           const hasProfBonus =
@@ -244,12 +243,11 @@ export function SkillMatrix({
           return (
             <div
               key={skill.id}
-              className={`relative rounded-sm border p-2 transition ${
-                isBlocked
-                  ? 'border-red-500/80 bg-red-50/40'
-                  : 'border-[#1b1a17]/15 bg-white/55 hover:border-[#1b1a17]/35'
+              className={`relative px-1 py-1 ${
+                isBlocked ? 'border-[1.5px] border-[#f0535b] bg-red-50/15' : ''
               }`}
             >
+              {/* Exact thin red X overlay for Fool ("Дурень") */}
               {isBlocked && (
                 <svg
                   viewBox="0 0 100 100"
@@ -257,88 +255,82 @@ export function SkillMatrix({
                   className="pointer-events-none absolute inset-0 z-10 h-full w-full"
                   aria-hidden="true"
                 >
-                  <line x1="0" y1="0" x2="100" y2="100" stroke="#dc2626" strokeWidth="1.2" strokeOpacity="0.65" />
-                  <line x1="100" y1="0" x2="0" y2="100" stroke="#dc2626" strokeWidth="1.2" strokeOpacity="0.65" />
+                  <line x1="0" y1="0" x2="100" y2="100" stroke="#f0535b" strokeWidth="1.2" />
+                  <line x1="100" y1="0" x2="0" y2="100" stroke="#f0535b" strokeWidth="1.2" />
                 </svg>
               )}
 
-              <div className={`flex flex-col gap-2 sm:flex-row sm:items-center ${isBlocked ? 'opacity-45' : ''}`}>
-                {/* Left side: Icon + Name + 5 rectangular main bars */}
-                <div className="flex items-center gap-2.5">
+              <div
+                className={`flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2 ${
+                  isBlocked ? 'opacity-35 grayscale' : ''
+                }`}
+              >
+                {/* Icon + 5 tall rectangular bars */}
+                <div className="flex items-center gap-2">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center text-[#1b1a17]"
-                    title={skill.name}
+                    className="flex w-11 shrink-0 flex-col items-center justify-center text-[#16232e]"
+                    title={`${skill.name} (${effValue}/${MAX_SKILL_LEVEL})`}
                   >
                     <SkillIcon skillId={skill.id} className="h-9 w-9" />
+                    <span className="mt-0.5 max-w-[52px] truncate font-mono text-[8.5px] font-semibold leading-none text-[#16232e]/65">
+                      {skill.shortName}
+                      {hasProfBonus ? ' ★' : ''}
+                    </span>
                   </div>
 
-                  <div className="min-w-0">
-                    <div className="mb-1 flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#1b1a17]">
-                      <span>{skill.name}</span>
-                      <span className="rounded bg-[#1b1a17]/10 px-1 text-[10px]">
-                        {effValue}/{MAX_SKILL_LEVEL}
-                      </span>
-                      {hasProfBonus && (
-                        <span
-                          title="Бонус професії (+1 безкоштовно)"
-                          className="rounded bg-amber-200 px-1 text-[9px] font-bold text-amber-950"
-                        >
-                          ПРОФ +1
-                        </span>
-                      )}
-                    </div>
+                  <div className="flex items-center gap-[5px]">
+                    {Array.from({ length: MAX_SKILL_LEVEL }).map((_, idx) => {
+                      const pipNumber = idx + 1;
+                      let fillState: 'empty' | 'bonus' | 'locked' | 'draft' = 'empty';
+                      if (pipNumber <= bonusCount) {
+                        fillState = 'bonus';
+                      } else if (pipNumber <= bonusCount + lockedCount) {
+                        fillState = 'locked';
+                      } else if (pipNumber <= bonusCount + lockedCount + draftCount) {
+                        fillState = 'draft';
+                      }
 
-                    <div className="flex items-center gap-1.5">
-                      {Array.from({ length: MAX_SKILL_LEVEL }).map((_, idx) => {
-                        const pipNumber = idx + 1;
-                        let fillState: 'empty' | 'bonus' | 'locked' | 'draft' = 'empty';
-                        if (pipNumber <= bonusCount) {
-                          fillState = 'bonus';
-                        } else if (pipNumber <= bonusCount + lockedCount) {
-                          fillState = 'locked';
-                        } else if (pipNumber <= bonusCount + lockedCount + draftCount) {
-                          fillState = 'draft';
-                        }
+                      const canClick =
+                        isGm ||
+                        (!isBlocked &&
+                          ((pipNumber > effValue && canIncrementMainSkill(stats, skill.id)) ||
+                            fillState === 'draft'));
 
-                        const canClick =
-                          isGm ||
-                          (!isBlocked &&
-                            ((pipNumber > effValue && canIncrementMainSkill(stats, skill.id)) ||
-                              fillState === 'draft'));
-
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            disabled={!canClick}
-                            onClick={() => handleMainPipClick(skill.id, idx)}
-                            aria-label={`${skill.name}: рівень ${pipNumber}`}
-                            className={`h-9 w-6 rounded-[3px] border-2 transition sm:h-10 sm:w-6 ${
-                              canClick ? 'cursor-pointer hover:scale-105' : 'cursor-default'
-                            } ${
-                              fillState === 'draft'
-                                ? 'border-dashed border-red-700'
-                                : 'border-[#1b1a17]'
-                            }`}
-                            style={{
-                              backgroundColor:
-                                fillState === 'bonus'
-                                  ? '#e8a317'
-                                  : fillState === 'locked'
-                                    ? character.accentColor
-                                    : fillState === 'draft'
-                                      ? `${character.accentColor}99`
-                                      : '#ffffff',
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={!canClick}
+                          onClick={() => handleMainPipClick(skill.id, idx)}
+                          aria-label={`${skill.name}: рівень ${pipNumber}`}
+                          title={`${skill.name}: ${effValue}/${MAX_SKILL_LEVEL}${
+                            fillState === 'bonus' ? ' (Бонус професії)' : ''
+                          }`}
+                          className={`h-[44px] w-[22px] rounded-[2px] border-[1.7px] transition ${
+                            canClick ? 'cursor-pointer hover:scale-[1.06]' : 'cursor-default'
+                          } ${
+                            fillState === 'draft'
+                              ? 'border-dashed border-red-700'
+                              : 'border-[#16232e]'
+                          }`}
+                          style={{
+                            backgroundColor:
+                              fillState === 'bonus'
+                                ? '#e8a317'
+                                : fillState === 'locked'
+                                  ? character.accentColor
+                                  : fillState === 'draft'
+                                    ? `${character.accentColor}99`
+                                    : '#ffffff',
+                          }}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Right side: Sub-skills */}
-                <div className="flex flex-1 flex-col gap-1 border-t border-[#1b1a17]/10 pt-2 sm:border-t-0 sm:border-l sm:pl-3 sm:pt-0">
+                {/* Sub-skills stacked snugly beside the 5 bars */}
+                <div className="flex flex-1 flex-col gap-[3px] pl-1 sm:pl-1">
                   {skill.subSkills.map((subId) => {
                     const subDef = SUB_SKILL_MAP[subId];
                     const subProfBonus =
@@ -351,17 +343,22 @@ export function SkillMatrix({
                     const unlocked = stats.unlockedSubSkills[subId];
 
                     return (
-                      <div key={subId} className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-[106px] items-center gap-1 rounded-[2px] border border-[#1b1a17]/70 bg-[#faf7f0] px-2 py-0.5 font-mono text-[11px] font-semibold">
+                      <div key={subId} className="flex items-center gap-1.5">
+                        <div
+                          className="flex w-[112px] shrink-0 items-center justify-center gap-1 rounded-[2px] border-[1.4px] border-[#16232e] bg-white px-1.5 py-[2px] font-mono text-[10.5px] font-semibold leading-tight text-[#16232e]"
+                          title={
+                            unlocked || isGm || isBlocked
+                              ? `${subDef.name}: ${subEff}/${MAX_SKILL_LEVEL}`
+                              : `${subDef.name} (відкриється на 5 рівні «${skill.name}»)`
+                          }
+                        >
                           <span className="truncate">{subDef.name}</span>
                           {!unlocked && !isGm && !isBlocked && (
-                            <span title="Відкриється на 5 рівні основної навички">
-                              <Lock className="h-2.5 w-2.5 shrink-0 text-[#1b1a17]/40" />
-                            </span>
+                            <Lock className="h-2.5 w-2.5 shrink-0 text-[#16232e]/35" />
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-[3px]">
                           {Array.from({ length: MAX_SKILL_LEVEL }).map((_, idx) => {
                             const pipNumber = idx + 1;
                             let fillState: 'empty' | 'bonus' | 'locked' | 'draft' = 'empty';
@@ -416,24 +413,25 @@ export function SkillMatrix({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[10px] text-[#1b1a17]/70">
+      {/* Tiny legend */}
+      <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[10px] text-[#16232e]/60">
         <span className="inline-flex items-center gap-1">
           <span
-            className="inline-block h-3 w-3 rounded-[2px] border border-[#1b1a17]"
+            className="inline-block h-2.5 w-2.5 rounded-[1px] border border-[#16232e]"
             style={{ backgroundColor: character.accentColor }}
           />
           Зафіксовано
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-[2px] border border-[#1b1a17] bg-[#e8a317]" />
+          <span className="inline-block h-2.5 w-2.5 rounded-[1px] border border-[#16232e] bg-[#e8a317]" />
           Бонус професії (+1)
         </span>
         <span className="inline-flex items-center gap-1">
           <span
-            className="inline-block h-3 w-3 rounded-[2px] border border-dashed border-red-700"
+            className="inline-block h-2.5 w-2.5 rounded-[1px] border border-dashed border-red-700"
             style={{ backgroundColor: `${character.accentColor}99` }}
           />
-          Чернетка (до підтвердження)
+          Чернетка
         </span>
       </div>
     </section>

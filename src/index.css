@@ -7,38 +7,38 @@
   --color-halcyon-paper: #faf7f0;
   --color-halcyon-cream: #f2e8d5;
   --color-halcyon-desk: #e5ddd0;
-  --color-halcyon-ink: #1b1a17;
+  --color-halcyon-ink: #16232e;
   --color-halcyon-gold: #e8a317;
-  --color-halcyon-stamp: #c82333;
+  --color-halcyon-stamp: #e51923;
   --color-halcyon-teal: #1e4e5f;
 }
 
 .paper-card {
   background-color: var(--color-halcyon-paper);
-  background-image: radial-gradient(rgba(27, 26, 23, 0.03) 1px, transparent 0);
+  background-image: radial-gradient(rgba(22, 35, 46, 0.03) 1px, transparent 0);
   background-size: 16px 16px;
 }
 
-.health-slip {
-  background-color: #dcd3c1;
-  background-image: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(160, 145, 118, 0.16) 100%
-  );
+.a4-sheet {
+  background-color: #ffffff;
+  box-shadow:
+    0 20px 55px rgba(22, 35, 46, 0.2),
+    0 2px 10px rgba(22, 35, 46, 0.08);
 }
 
-.bio-card {
-  background-color: #f6e1d3;
+.bio-card-v2 {
+  background-color: #fbe3d7;
   background-image: repeating-linear-gradient(
+    to bottom,
     transparent,
-    transparent 27px,
-    rgba(27, 26, 23, 0.22) 27px,
-    rgba(27, 26, 23, 0.22) 28px
+    transparent 25px,
+    rgba(22, 35, 46, 0.28) 25px,
+    rgba(22, 35, 46, 0.28) 26px
   );
+  background-position-y: 10px;
 }
 
 .ornate-border {
-  border: 2px solid #1b1a17;
-  box-shadow: inset 0 0 0 3px #faf7f0, inset 0 0 0 4px #1b1a17;
+  border: 2px solid #16232e;
+  box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 4px #16232e;
 }

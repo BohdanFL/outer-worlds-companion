@@ -11,71 +11,42 @@ export function OuterWorldsLogo({ className = 'w-44' }: { className?: string }) 
   );
 }
 
-export function PaidStamp({ className = 'w-28' }: { className?: string }) {
+export function PaidStamp({ className = 'w-32' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 140 88" className={className} aria-label="Сплачено">
-      <g transform="rotate(-14 70 44)" opacity="0.9">
-        <ellipse
-          cx="70"
-          cy="44"
-          rx="62"
-          ry="34"
-          fill="#c82333"
-          fillOpacity="0.88"
-          stroke="#8f121f"
-          strokeWidth="2.5"
-        />
-        <ellipse
-          cx="70"
-          cy="44"
-          rx="55"
-          ry="28"
-          fill="none"
-          stroke="#faf7f0"
-          strokeWidth="1.2"
-          strokeDasharray="4 2"
-        />
-        <text
-          x="70"
-          y="26"
-          textAnchor="middle"
-          fill="#faf7f0"
-          fontFamily="IBM Plex Mono, monospace"
-          fontSize="8"
-          fontWeight="700"
-          letterSpacing="2"
-        >
-          ★ УСІ ЗБОРИ ★
-        </text>
-        <text
-          x="70"
-          y="50"
-          textAnchor="middle"
-          fill="#faf7f0"
-          fontFamily="Oswald, sans-serif"
-          fontSize="20"
-          fontWeight="700"
-          letterSpacing="2"
-        >
-          СПЛАЧЕНО
-        </text>
-        <text
-          x="70"
-          y="66"
-          textAnchor="middle"
-          fill="#faf7f0"
-          fontFamily="IBM Plex Mono, monospace"
-          fontSize="7"
-          letterSpacing="1.5"
-        >
-          HALCYON HOLDINGS
-        </text>
-      </g>
-    </svg>
+    <img
+      src="/assets/paid-stamp.png"
+      alt="Сплачено — Усі збори"
+      className={`h-auto select-none object-contain ${className}`}
+      draggable={false}
+    />
   );
 }
 
-export function HalcyonStamp({ className = 'w-24 h-24' }: { className?: string }) {
+export function MedicalStamp({ className = 'w-28' }: { className?: string }) {
+  return (
+    <img
+      src="/assets/medical-stamp.png"
+      alt=""
+      aria-hidden="true"
+      className={`h-auto select-none object-contain mix-blend-multiply ${className}`}
+      draggable={false}
+    />
+  );
+}
+
+export function RedPin({ className = 'w-9' }: { className?: string }) {
+  return (
+    <img
+      src="/assets/red-pin.png"
+      alt=""
+      aria-hidden="true"
+      className={`h-auto select-none object-contain [filter:drop-shadow(3px_5px_3px_rgba(22,35,46,0.42))] ${className}`}
+      draggable={false}
+    />
+  );
+}
+
+export function HalcyonStamp({ className = 'w-28 h-28' }: { className?: string }) {
   return (
     <img
       src="/assets/halcyon-logo.png"
@@ -88,14 +59,14 @@ export function HalcyonStamp({ className = 'w-24 h-24' }: { className?: string }
 
 export function CorporationStamp({
   corporation,
-  className = 'w-44',
+  className = 'w-40',
 }: {
   corporation: CorporationId;
   className?: string;
 }) {
   if (corporation === 'none') {
     return (
-      <div className="border border-dashed border-[#1b1a17]/40 px-3 py-2 text-center font-mono text-[10px] uppercase tracking-wider text-[#1b1a17]/50">
+      <div className="border border-dashed border-[#16232e]/35 px-3 py-2 text-center font-mono text-[10px] uppercase tracking-wider text-[#16232e]/45">
         Місце для печатки корпорації
       </div>
     );
@@ -135,11 +106,11 @@ export function CorporationStamp({
   const info = labelMap[corporation];
 
   return (
-    <div className="inline-flex flex-col items-center border-2 border-[#1b1a17]/80 bg-[#1b1a17]/5 px-4 py-2 text-center">
-      <span className="font-display text-lg font-bold tracking-widest text-[#1b1a17]">
+    <div className="inline-flex flex-col items-center border-2 border-[#16232e]/80 bg-[#16232e]/5 px-4 py-2 text-center">
+      <span className="font-display text-lg font-bold tracking-widest text-[#16232e]">
         {info.title}
       </span>
-      <span className="font-mono text-[9px] font-semibold tracking-wider text-[#1b1a17]/70">
+      <span className="font-mono text-[9px] font-semibold tracking-wider text-[#16232e]/70">
         {info.sub}
       </span>
     </div>
