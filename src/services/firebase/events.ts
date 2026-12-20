@@ -1,22 +1,28 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
   query,
 } from 'firebase/firestore';
 import type { GameEventDoc } from '../../domain/types';
+import { isCurrentUserDeveloper } from './auth';
 import { db, isFirebaseConfigured } from './config';
+import { resolveStoreTarget, type StoreScopeOptions } from './storageScope';
 
-const COLLECTION_NAME = 'events';
-const LOCAL_EVENTS_KEY = 'ow_local_events_v1';
-const LOCAL_EVENTS_EVENT = 'ow-local-events-change';
 const MAX_EVENTS = 50;
 
-function readLocalEvents(): GameEventDoc[] {
+export function resolveGameEventsTarget(isDev: boolean) {
+  return resolveStoreTarget('events', { isDev });
+}
+
+function readLocalEvents(localKey: string): GameEventDoc[] {
   try {
-    const raw = localStorage.getItem(LOCAL_EVENTS_KEY);
+    const raw = localStorage.getItem(localKey);
     if (!raw) return [];
     return (JSON.parse(raw) as GameEventDoc[]).slice(0, MAX_EVENTS);
   } catch {
@@ -26,44 +32,68 @@ function readLocalEvents(): GameEventDoc[] {
 
 export async function logGameEvent(
   event: Omit<GameEventDoc, 'id' | 'createdAt'>,
+  options?: StoreScopeOptions,
 ): Promise<void> {
+  const target = resolveStoreTarget('events', options);
   const createdAt = Date.now();
+
   if (!isFirebaseConfigured || !db) {
-    const list = readLocalEvents();
+    const list = readLocalEvents(target.localKey);
     const item: GameEventDoc = {
       ...event,
       id: `evt-${createdAt}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt,
     };
     const next = [item, ...list].slice(0, MAX_EVENTS);
-    localStorage.setItem(LOCAL_EVENTS_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(LOCAL_EVENTS_EVENT));
+    localStorage.setItem(target.localKey, JSON.stringify(next));
+    window.dispatchEvent(new Event(target.localEvent));
     return;
   }
 
-  await addDoc(collection(db, COLLECTION_NAME), {
+  await addDoc(collection(db, target.collectionName), {
     ...event,
     createdAt,
   });
 }
 
+export async function clearDevGameEvents(options?: StoreScopeOptions): Promise<void> {
+  const isDev = options?.isDev ?? isCurrentUserDeveloper();
+  if (!isDev) return;
+
+  const target = resolveStoreTarget('events', { isDev: true });
+  if (!isFirebaseConfigured || !db) {
+    localStorage.setItem(target.localKey, JSON.stringify([]));
+    window.dispatchEvent(new Event(target.localEvent));
+    return;
+  }
+
+  const firestore = db;
+  const snapshot = await getDocs(collection(firestore, target.collectionName));
+  await Promise.all(
+    snapshot.docs.map((d) => deleteDoc(doc(firestore, target.collectionName, d.id))),
+  );
+}
+
 export function subscribeGameEvents(
   onData: (events: GameEventDoc[]) => void,
   onError?: (error: Error) => void,
+  options?: StoreScopeOptions,
 ): () => void {
+  const target = resolveStoreTarget('events', options);
+
   if (!isFirebaseConfigured || !db) {
-    const emit = () => onData(readLocalEvents());
+    const emit = () => onData(readLocalEvents(target.localKey));
     emit();
-    window.addEventListener(LOCAL_EVENTS_EVENT, emit);
+    window.addEventListener(target.localEvent, emit);
     window.addEventListener('storage', emit);
     return () => {
-      window.removeEventListener(LOCAL_EVENTS_EVENT, emit);
+      window.removeEventListener(target.localEvent, emit);
       window.removeEventListener('storage', emit);
     };
   }
 
   const q = query(
-    collection(db, COLLECTION_NAME),
+    collection(db, target.collectionName),
     orderBy('createdAt', 'desc'),
     limit(MAX_EVENTS),
   );

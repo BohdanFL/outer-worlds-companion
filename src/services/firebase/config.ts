@@ -20,6 +20,14 @@ export const PARTY_EMAIL =
   (import.meta.env.VITE_PARTY_EMAIL as string | undefined) ||
   'party@outer-worlds.local';
 
+export const GM_EMAIL =
+  (import.meta.env.VITE_GM_EMAIL as string | undefined)?.trim().toLowerCase() ||
+  'gm@outer-worlds.local';
+
+export const DEV_EMAIL =
+  (import.meta.env.VITE_DEV_EMAIL as string | undefined)?.trim().toLowerCase() ||
+  '';
+
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
     firebaseConfig.authDomain &&

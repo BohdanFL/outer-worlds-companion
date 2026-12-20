@@ -1,38 +1,51 @@
 import { useState, type FormEvent } from 'react';
 import { KeyRound, X } from 'lucide-react';
+import { loginWithGmPassword } from '../../services/firebase/auth';
 import { verifyPin } from '../../services/firebase/pin';
 
 interface GmPinModalProps {
   isOpen: boolean;
-  expectedHash: string;
+  authMode: 'firebase-password' | 'local-pin';
+  expectedHash?: string | null;
   onSuccess: () => void;
   onClose: () => void;
 }
 
 export function GmPinModal({
   isOpen,
+  authMode,
   expectedHash,
   onSuccess,
   onClose,
 }: GmPinModalProps) {
-  const [pin, setPin] = useState('');
+  const [secret, setSecret] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
 
   if (!isOpen) return null;
+
+  const isPasswordMode = authMode === 'firebase-password';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setChecking(true);
     try {
-      const ok = await verifyPin(pin, expectedHash);
-      if (ok) {
-        setPin('');
+      if (isPasswordMode) {
+        await loginWithGmPassword(secret);
+        setSecret('');
         onSuccess();
-      } else {
-        setError('Невірний PIN-код ведучого.');
+      } else if (expectedHash) {
+        const ok = await verifyPin(secret, expectedHash);
+        if (ok) {
+          setSecret('');
+          onSuccess();
+        } else {
+          setError('Невірний PIN-код Генерального директора.');
+        }
       }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Не вдалося підтвердити доступ GM.');
     } finally {
       setChecking(false);
     }
@@ -45,7 +58,7 @@ export function GmPinModal({
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-[#1e4e5f]" />
             <h2 className="font-display text-lg font-bold uppercase tracking-wide">
-              Доступ Ведучого (GM)
+              Доступ Генерального директора
             </h2>
           </div>
           <button
@@ -61,17 +74,21 @@ export function GmPinModal({
         <form onSubmit={handleSubmit} className="space-y-4 font-mono">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase text-[#1b1a17]/75">
-              Введіть 4-значний PIN-код
+              {isPasswordMode ? 'Введіть пароль Генерального директора' : 'Введіть 4-значний PIN-код'}
             </label>
             <input
               type="password"
-              inputMode="numeric"
-              maxLength={6}
+              inputMode={isPasswordMode ? 'text' : 'numeric'}
+              maxLength={isPasswordMode ? undefined : 6}
               autoFocus
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              placeholder="••••"
-              className="w-full rounded border-2 border-[#1b1a17] bg-white px-3 py-2 text-center text-xl tracking-[0.5em] focus:border-[#1e4e5f] focus:outline-none"
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              placeholder={isPasswordMode ? 'Пароль доступу GM...' : '••••'}
+              className={
+                isPasswordMode
+                  ? 'w-full rounded border-2 border-[#1b1a17] bg-white px-3 py-2 text-sm focus:border-[#1e4e5f] focus:outline-none'
+                  : 'w-full rounded border-2 border-[#1b1a17] bg-white px-3 py-2 text-center text-xl tracking-[0.5em] focus:border-[#1e4e5f] focus:outline-none'
+              }
             />
           </div>
 
@@ -91,7 +108,7 @@ export function GmPinModal({
             </button>
             <button
               type="submit"
-              disabled={checking || pin.trim().length === 0}
+              disabled={checking || secret.trim().length === 0}
               className="rounded bg-[#1e2629] px-4 py-1.5 text-xs font-semibold text-[#e8a317] transition hover:bg-[#2a363b] disabled:opacity-50"
             >
               {checking ? 'Перевірка...' : 'Увійти як GM'}
