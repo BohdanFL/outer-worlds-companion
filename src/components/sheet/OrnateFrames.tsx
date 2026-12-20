@@ -53,27 +53,19 @@ export function ScrollNameplate({
   className?: string;
 }) {
   return (
-    <div className={`relative flex items-center justify-center ${className}`}>
-      {/* Left scroll curl */}
-      <span
-        className="flex h-9 w-2.5 shrink-0 flex-col items-center justify-end rounded-l-full border-[1.8px] border-r-0 border-[#16232e] bg-white"
+    <div className={`relative w-full ${className}`}>
+      <img
+        src="/assets/name-frame.png"
+        alt=""
         aria-hidden="true"
-      >
-        <span className="-mb-1 h-2.5 w-2.5 rounded-full border-[1.6px] border-[#16232e] bg-white" />
-      </span>
-      {/* Center ribbon */}
-      <div className="min-w-0 flex-1 border-y-[1.8px] border-[#16232e] bg-white px-3 py-1.5 text-center">
-        <h1 className="truncate font-serif text-lg font-bold tracking-tight text-[#16232e]">
+        draggable={false}
+        className="block h-auto w-full select-none"
+      />
+      <div className="absolute inset-0 flex items-center justify-center pl-[9%] pr-[5%] pt-[2%]">
+        <h1 className="line-clamp-2 text-center font-serif text-[17px] font-bold leading-[1.15] tracking-tight text-[#16232e]">
           {name}
         </h1>
       </div>
-      {/* Right scroll curl */}
-      <span
-        className="flex h-9 w-2.5 shrink-0 flex-col items-center justify-start rounded-r-full border-[1.8px] border-l-0 border-[#16232e] bg-white"
-        aria-hidden="true"
-      >
-        <span className="-mt-1 h-2.5 w-2.5 rounded-full border-[1.6px] border-[#16232e] bg-white" />
-      </span>
     </div>
   );
 }
