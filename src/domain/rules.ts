@@ -2,9 +2,7 @@ import {
   BASE_HP,
   FOOL_BLOCKED_COUNT,
   IMPENETRABLE_HP_BONUS,
-  LEVEL_THRESHOLDS,
   MAIN_SKILLS,
-  MAX_LEVEL,
   MAX_SKILL_LEVEL,
   PROFESSION_MAP,
   SICKLY_HP_PENALTY,
@@ -12,10 +10,12 @@ import {
   SUB_SKILL_MAP,
   TRAIT_MAP,
 } from './constants';
+import { resolveLevelSystem } from './levelSystem';
 import type {
   CharacterDoc,
   CharacterDraftSkills,
   ComputedCharacterStats,
+  LevelSystemConfig,
   MainSkillId,
   ProfessionId,
   ProfessionSkillBonus,
@@ -78,12 +78,16 @@ export function calculateMaxHp(traitIds: readonly TraitId[]): number {
   return Math.max(1, hp);
 }
 
-export function calculateLevel(xp: number): number {
+export function calculateLevel(
+  xp: number,
+  levelSystem?: LevelSystemConfig | null,
+): number {
+  const config = resolveLevelSystem(levelSystem);
   const safeXp = Math.max(0, Math.floor(xp));
   let level = 0;
-  for (let i = 1; i <= MAX_LEVEL; i++) {
-    if (safeXp >= LEVEL_THRESHOLDS[i]) {
-      level = i;
+  for (let i = 0; i < config.thresholds.length; i++) {
+    if (safeXp >= config.thresholds[i]) {
+      level = i + 1;
     } else {
       break;
     }
@@ -91,23 +95,29 @@ export function calculateLevel(xp: number): number {
   return level;
 }
 
-export function getNextLevelXp(level: number): number | null {
-  if (level >= MAX_LEVEL) return null;
-  return LEVEL_THRESHOLDS[level + 1] ?? null;
+export function getNextLevelXp(
+  level: number,
+  levelSystem?: LevelSystemConfig | null,
+): number | null {
+  const config = resolveLevelSystem(levelSystem);
+  if (level >= config.thresholds.length) return null;
+  return config.thresholds[level] ?? null;
 }
 
 export function calculateTotalSkillPoints(
   level: number,
   traitIds: readonly TraitId[],
+  levelSystem?: LevelSystemConfig | null,
 ): number {
-  const clampedLevel = Math.max(0, Math.min(MAX_LEVEL, level));
+  const config = resolveLevelSystem(levelSystem);
+  const maxLevel = config.thresholds.length;
+  const clampedLevel = Math.max(0, Math.min(maxLevel, level));
   const isBrilliant = traitIds.includes('brilliant_mind');
-  let total = isBrilliant ? 3 : 2;
-  total += clampedLevel * 3;
-  if (isBrilliant) {
-    if (clampedLevel >= 3) total += 1;
-    if (clampedLevel >= 6) total += 1;
-    if (clampedLevel >= 9) total += 1;
+  let total =
+    config.startingSkillPoints + (isBrilliant ? config.brilliantMindStartBonus : 0);
+  total += clampedLevel * config.pointsPerLevel;
+  if (isBrilliant && config.brilliantMindEveryLevels > 0) {
+    total += Math.floor(clampedLevel / config.brilliantMindEveryLevels);
   }
   return total;
 }
@@ -150,12 +160,14 @@ export function validateTraitsSoft(
 export function computeCharacterStats(
   character: CharacterDoc,
   draft?: CharacterDraftSkills,
+  levelSystem?: LevelSystemConfig | null,
 ): ComputedCharacterStats {
+  const config = resolveLevelSystem(levelSystem);
   const maxHp = calculateMaxHp(character.traitIds);
-  const level = calculateLevel(character.xp);
-  const nextLevelXp = getNextLevelXp(level);
-  const prevLevelXp = LEVEL_THRESHOLDS[level] ?? 0;
-  const totalPoints = calculateTotalSkillPoints(level, character.traitIds);
+  const level = calculateLevel(character.xp, config);
+  const nextLevelXp = getNextLevelXp(level, config);
+  const prevLevelXp = level > 0 ? (config.thresholds[level - 1] ?? 0) : 0;
+  const totalPoints = calculateTotalSkillPoints(level, character.traitIds, config);
   const professionBonus = getProfessionSkillBonus(character.professionId);
 
   const hasFool = character.traitIds.includes('fool');

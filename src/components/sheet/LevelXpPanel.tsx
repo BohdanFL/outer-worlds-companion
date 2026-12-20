@@ -1,20 +1,28 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Sparkles } from 'lucide-react';
-import { LEVEL_THRESHOLDS } from '../../domain/constants';
-import type { ComputedCharacterStats } from '../../domain/types';
+import { resolveLevelSystem } from '../../domain/levelSystem';
+import type { ComputedCharacterStats, LevelSystemConfig } from '../../domain/types';
 import { OrnateFrame } from './OrnateFrames';
 
 interface LevelXpPanelProps {
   xp: number;
   stats: ComputedCharacterStats;
+  levelSystem?: LevelSystemConfig | null;
   isGm: boolean;
   onChangeXp: (nextXp: number, deltaLabel: string) => void;
 }
 
-export function LevelXpPanel({ xp, stats, isGm, onChangeXp }: LevelXpPanelProps) {
+export function LevelXpPanel({
+  xp,
+  stats,
+  levelSystem,
+  isGm,
+  onChangeXp,
+}: LevelXpPanelProps) {
   const [addInput, setAddInput] = useState('');
   const [gmXpInput, setGmXpInput] = useState(String(xp));
   const [editingDirect, setEditingDirect] = useState(false);
+  const thresholds = resolveLevelSystem(levelSystem).thresholds;
 
   const handleAddXp = (amount: number) => {
     if (amount === 0) return;
@@ -62,11 +70,20 @@ export function LevelXpPanel({ xp, stats, isGm, onChangeXp }: LevelXpPanelProps)
               <Sparkles className="h-3 w-3" />+{stats.unspentPoints} очк. навичок
             </div>
           )}
+          {stats.unspentPoints < 0 && (
+            <div className="mt-1 inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-900">
+              Перевитрата: {Math.abs(stats.unspentPoints)} очк.
+            </div>
+          )}
         </div>
 
-        {/* 1..10 exact level rows */}
-        <div className="divide-y divide-[#16232e]/35 text-center text-[12px]">
-          {LEVEL_THRESHOLDS.slice(1).map((threshold, idx) => {
+        {/* Dynamic 1..N level rows */}
+        <div
+          className={`divide-y divide-[#16232e]/35 text-center text-[12px] ${
+            thresholds.length > 10 ? 'max-h-[290px] overflow-y-auto' : ''
+          }`}
+        >
+          {thresholds.map((threshold, idx) => {
             const lvl = idx + 1;
             const reached = stats.level >= lvl;
             const isCurrent = stats.level === lvl;

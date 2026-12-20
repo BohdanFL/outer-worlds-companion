@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getProfessionName,
+  getTraitName,
+  resolveCharacterGender,
+} from './constants';
+import {
   calculateLevel,
   calculateMaxHp,
   calculateTotalSkillPoints,
@@ -53,18 +58,18 @@ describe('Outer Worlds rules engine', () => {
   it('calculates levels 0..10 accurately at exact XP thresholds', () => {
     expect(calculateLevel(-10)).toBe(0);
     expect(calculateLevel(0)).toBe(0);
-    expect(calculateLevel(249)).toBe(0);
-    expect(calculateLevel(250)).toBe(1);
-    expect(calculateLevel(500)).toBe(2);
-    expect(calculateLevel(850)).toBe(3);
-    expect(calculateLevel(1250)).toBe(4);
-    expect(calculateLevel(1750)).toBe(5);
-    expect(calculateLevel(2500)).toBe(6);
-    expect(calculateLevel(3500)).toBe(7);
-    expect(calculateLevel(5000)).toBe(8);
-    expect(calculateLevel(7000)).toBe(9);
-    expect(calculateLevel(10000)).toBe(10);
-    expect(calculateLevel(25000)).toBe(10);
+    expect(calculateLevel(349)).toBe(0);
+    expect(calculateLevel(350)).toBe(1);
+    expect(calculateLevel(1000)).toBe(2);
+    expect(calculateLevel(2500)).toBe(3);
+    expect(calculateLevel(5000)).toBe(4);
+    expect(calculateLevel(10000)).toBe(5);
+    expect(calculateLevel(15000)).toBe(6);
+    expect(calculateLevel(20000)).toBe(7);
+    expect(calculateLevel(25000)).toBe(8);
+    expect(calculateLevel(35000)).toBe(9);
+    expect(calculateLevel(50000)).toBe(10);
+    expect(calculateLevel(99999)).toBe(10);
   });
 
   it('calculates total skill points with and without Brilliant Mind', () => {
@@ -110,7 +115,7 @@ describe('Outer Worlds rules engine', () => {
       name: 'Волтер Ватт',
       professionId: 'electrician',
       traitIds: ['brilliant_mind', 'shrewd', 'sickly'],
-      xp: 3500,
+      xp: 20000,
       lockedMainSkills: {
         ...createEmptyMainSkills(),
         melee: 4,
@@ -125,7 +130,7 @@ describe('Outer Worlds rules engine', () => {
     const stats = computeCharacterStats(walter);
     expect(stats.maxHp).toBe(10);
     expect(stats.level).toBe(7);
-    expect(stats.nextLevelXp).toBe(5000);
+    expect(stats.nextLevelXp).toBe(25000);
     expect(stats.totalPoints).toBe(26);
     expect(stats.spentPoints).toBe(24);
     expect(stats.unspentPoints).toBe(2);
@@ -134,10 +139,36 @@ describe('Outer Worlds rules engine', () => {
     expect(canIncrementSubSkill(stats, 'strength')).toBe(false);
   });
 
+  it('reports negative unspent points when spent skills exceed new level cap', () => {
+    const walterDropped = makeChar({
+      name: 'Волтер Ватт',
+      professionId: 'electrician',
+      traitIds: ['brilliant_mind', 'shrewd', 'sickly'],
+      xp: 3500, // Level 3 under new thresholds -> 13 total points
+      lockedMainSkills: {
+        ...createEmptyMainSkills(),
+        melee: 4,
+        ranged: 4,
+        perception: 4,
+        stealth: 5,
+        speech: 1,
+        tech: 5,
+      },
+      lockedSubSkills: { ...createEmptySubSkills(), engineering: 1 },
+    });
+    const stats = computeCharacterStats(walterDropped);
+    expect(stats.level).toBe(3);
+    expect(stats.nextLevelXp).toBe(5000);
+    expect(stats.totalPoints).toBe(13);
+    expect(stats.spentPoints).toBe(24);
+    expect(stats.unspentPoints).toBe(-11);
+    expect(canIncrementMainSkill(stats, 'speech')).toBe(false);
+  });
+
   it('caps skill with profession bonus at 5 and handles draft increment/decrement', () => {
     const blaster = makeChar({
       professionId: 'blaster', // +1 explosives
-      xp: 1750,
+      xp: 10000,
       lockedMainSkills: { ...createEmptyMainSkills(), explosives: 4 },
     });
     const draft = createEmptyDraftSkills();
@@ -155,5 +186,20 @@ describe('Outer Worlds rules engine', () => {
     expect(validateTraitsSoft(['impenetrable', 'lucky']).length).toBeGreaterThan(0);
     expect(validateTraitsSoft(['impenetrable', 'lucky', 'sickly'])).toEqual([]);
     expect(validateTraitsSoft(['impenetrable', 'lucky', 'agile', 'sickly']).length).toBeGreaterThan(0);
+  });
+
+  it('resolves feminatives for female characters and defaults Darmoslava Stuk to female', () => {
+    expect(resolveCharacterGender({ id: 'darmoslava-stuk' })).toBe('female');
+    expect(resolveCharacterGender({ id: 'grisha-kovshovyi' })).toBe('male');
+    expect(resolveCharacterGender({ id: 'custom-1', gender: 'female' })).toBe('female');
+
+    expect(getProfessionName('automaton_operator', 'female')).toBe('Операторка автоматонів');
+    expect(getProfessionName('automaton_operator', 'male')).toBe('Оператор автоматонів');
+    expect(getProfessionName('nurse', 'female')).toBe('Медсестра');
+    expect(getProfessionName('nurse', 'male')).toBe('Медбрат');
+
+    expect(getTraitName('agile', 'female')).toBe('Спритниця');
+    expect(getTraitName('loudmouth', 'female')).toBe('Язиката');
+    expect(getTraitName('brilliant_mind', 'female')).toBe('Визначний ум');
   });
 });

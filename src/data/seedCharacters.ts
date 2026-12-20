@@ -75,6 +75,7 @@ export const SEED_CHARACTERS: readonly CharacterDoc[] = [
   {
     id: 'darmoslava-stuk',
     name: 'Дармослава Стук',
+    gender: 'female',
     professionId: 'automaton_operator',
     archetype: 'інжвибтехка',
     traitIds: ['agile', 'loudmouth', 'brilliant_mind'],

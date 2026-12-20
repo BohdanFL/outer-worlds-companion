@@ -2,12 +2,15 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AlertTriangle, Trash2, Upload, User, X } from 'lucide-react';
 import {
   ACCENT_COLORS,
-  ARCHETYPES,
   CORPORATIONS,
   FOOL_BLOCKED_COUNT,
+  getArchetypesForGender,
+  getProfessionName,
+  getTraitName,
   MAIN_SKILLS,
   MAX_ARMOR,
   PROFESSIONS,
+  resolveCharacterGender,
   TRAITS,
 } from '../../domain/constants';
 import {
@@ -18,6 +21,7 @@ import {
 } from '../../domain/rules';
 import type {
   CharacterDoc,
+  CharacterGender,
   CorporationId,
   MainSkillId,
   ProfessionId,
@@ -54,6 +58,7 @@ export function CharacterFormModal({
   onDelete,
 }: CharacterFormModalProps) {
   const [name, setName] = useState('');
+  const [gender, setGender] = useState<CharacterGender>('male');
   const [professionId, setProfessionId] = useState<ProfessionId>('electrician');
   const [archetype, setArchetype] = useState('');
   const [traitIds, setTraitIds] = useState<TraitId[]>([]);
@@ -81,6 +86,7 @@ export function CharacterFormModal({
     setConfirmDelete(false);
     if (mode === 'edit' && initialCharacter) {
       setName(initialCharacter.name);
+      setGender(resolveCharacterGender(initialCharacter));
       setProfessionId(initialCharacter.professionId);
       setArchetype(initialCharacter.archetype);
       setTraitIds(initialCharacter.traitIds);
@@ -98,6 +104,7 @@ export function CharacterFormModal({
       setHasFingerprint(Boolean(initialCharacter.hasFingerprint));
     } else {
       setName('');
+      setGender('male');
       setProfessionId('electrician');
       setArchetype('');
       setTraitIds([]);
@@ -179,6 +186,7 @@ export function CharacterFormModal({
           ? {
               ...initialCharacter,
               name: trimmedName,
+              gender,
               professionId,
               archetype: archetype.trim(),
               traitIds,
@@ -199,6 +207,7 @@ export function CharacterFormModal({
           : {
               id: slugifyId(trimmedName),
               name: trimmedName,
+              gender,
               professionId,
               archetype: archetype.trim(),
               traitIds,
@@ -284,16 +293,43 @@ export function CharacterFormModal({
             </div>
 
             <div className="space-y-3 sm:col-span-8">
-              <div>
-                <label className="mb-1 block font-bold uppercase">Ім’я персонажа *</label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Наприклад: Гріша Ковшовий"
-                  className="w-full rounded border-2 border-[#1b1a17] bg-white px-3 py-2 text-sm font-bold"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-7">
+                  <label className="mb-1 block font-bold uppercase">Ім’я персонажа *</label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Наприклад: Гріша Ковшовий"
+                    className="w-full rounded border-2 border-[#1b1a17] bg-white px-3 py-2 text-sm font-bold"
+                  />
+                </div>
+
+                <div className="sm:col-span-5">
+                  <label className="mb-1 block font-bold uppercase">Стать (граматичний рід)</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        ['male', 'Чоловіча'],
+                        ['female', 'Жіноча'],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setGender(value)}
+                        className={`rounded border-2 px-2 py-2 text-xs font-bold transition ${
+                          gender === value
+                            ? 'border-[#1b1a17] bg-[#1e2629] text-[#e8a317]'
+                            : 'border-[#1b1a17]/30 bg-white text-[#1b1a17]/80 hover:bg-[#f2e8d5]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -306,7 +342,7 @@ export function CharacterFormModal({
                   >
                     {PROFESSIONS.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.bonusText})
+                        {getProfessionName(p, gender)} ({p.bonusText})
                       </option>
                     ))}
                   </select>
@@ -323,7 +359,7 @@ export function CharacterFormModal({
                     className="w-full rounded border border-[#1b1a17]/40 bg-white px-2.5 py-2"
                   />
                   <datalist id="ow-archetypes">
-                    {ARCHETYPES.map((a) => (
+                    {getArchetypesForGender(gender).map((a) => (
                       <option key={a} value={a} />
                     ))}
                   </datalist>
@@ -397,7 +433,7 @@ export function CharacterFormModal({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 font-bold">
-                      <span>{t.name}</span>
+                      <span>{getTraitName(t, gender)}</span>
                       <span className="text-[10px] uppercase opacity-65">
                         {t.polarity === 'positive' ? '+' : '−'}
                       </span>
@@ -411,7 +447,7 @@ export function CharacterFormModal({
             {hasFool && (
               <div className="mt-3 rounded border border-red-400 bg-red-50/80 p-3">
                 <p className="mb-2 font-bold text-red-950">
-                  Риса «Дурень» — оберіть 3 заблоковані основні навички ({blockedMainSkills.length}/3):
+                  Риса «{getTraitName('fool', gender)}» — оберіть 3 заблоковані основні навички ({blockedMainSkills.length}/3):
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {MAIN_SKILLS.map((s) => {
