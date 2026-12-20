@@ -1,60 +1,82 @@
-import { Crown, Heart, Plus, Shield, Sparkles, Star, User } from 'lucide-react';
+import { useState } from 'react';
+import { Crown, Download, Heart, Plus, Shield, Sparkles, Star, User } from 'lucide-react';
 import { OuterWorldsLogo } from '../components/sheet/HalcyonStamps';
-import { PROFESSION_MAP } from '../domain/constants';
+import {
+  getProfessionName,
+  PROFESSION_MAP,
+  resolveCharacterGender,
+} from '../domain/constants';
 import { computeCharacterStats } from '../domain/rules';
-import type { CharacterDoc } from '../domain/types';
+import type { CharacterDoc, LevelSystemConfig } from '../domain/types';
 
 interface RoleSelectPageProps {
   characters: CharacterDoc[];
-  hasGmPin: boolean;
+  levelSystem?: LevelSystemConfig | null;
+  isGmAccount: boolean;
+  isDeveloper: boolean;
   onSelectGm: () => void;
   onSelectCharacter: (characterId: string) => void;
   onCreateCharacter: () => void;
+  onSyncProdToDev?: () => Promise<number>;
 }
 
 export function RoleSelectPage({
   characters,
-  hasGmPin,
+  levelSystem,
+  isGmAccount,
+  isDeveloper,
   onSelectGm,
   onSelectCharacter,
   onCreateCharacter,
+  onSyncProdToDev,
 }: RoleSelectPageProps) {
+  const [syncingDev, setSyncingDev] = useState(false);
+  const canAccessGm = isGmAccount || isDeveloper;
+
+  const handleSyncDev = async () => {
+    if (!onSyncProdToDev || syncingDev) return;
+    setSyncingDev(true);
+    try {
+      await onSyncProdToDev();
+    } finally {
+      setSyncingDev(false);
+    }
+  };
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <div className="mb-6 flex flex-col items-start justify-between gap-4 border-b-2 border-[#1b1a17]/20 pb-5 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 border-b-2 border-[#1b1a17]/20 pb-5 lg:flex-row lg:items-center">
         <div className="flex items-center gap-4">
-          <OuterWorldsLogo className="hidden w-36 sm:block" />
+          <OuterWorldsLogo className="hidden w-36 shrink-0 sm:block" />
           <div>
             <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-[#1b1a17] sm:text-3xl">
-              Вибір ролі та анкети
+              {canAccessGm ? 'Вибір ролі та анкети' : 'Вибір анкети персонажа'}
             </h1>
             <p className="font-mono text-xs text-[#1b1a17]/70">
-              Оберіть свого персонажа для сесії або перейдіть до панелі Ведучого (GM)
+              {canAccessGm
+                ? 'Оберіть персонажа або перейдіть до панелі Генерального директора'
+                : 'Оберіть свого персонажа для ігрової сесії'}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onSelectGm}
-            className="inline-flex items-center gap-2 rounded border-2 border-[#1b1a17] bg-[#1e2629] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-[#e8a317] shadow transition hover:bg-[#2a363b]"
-          >
-            <Crown className="h-4 w-4" />
-            Панель Ведучого (GM)
-            {hasGmPin && (
-              <span className="rounded bg-[#e8a317]/20 px-1.5 py-0.5 font-mono text-[10px]">
-                PIN
-              </span>
-            )}
-          </button>
+        <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
+          {canAccessGm && (
+            <button
+              type="button"
+              onClick={onSelectGm}
+              className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded border-2 border-[#1b1a17] bg-[#1e2629] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-[#e8a317] shadow transition hover:bg-[#2a363b] sm:w-auto"
+            >
+              <Crown className="h-4 w-4 shrink-0" />
+              Панель Генерального директора
+            </button>
+          )}
 
           <button
             type="button"
             onClick={onCreateCharacter}
-            className="inline-flex items-center gap-2 rounded border-2 border-[#1b1a17] bg-[#e8a317] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-[#1b1a17] shadow transition hover:bg-[#f0b429]"
+            className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded border-2 border-[#1b1a17] bg-[#e8a317] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-[#1b1a17] shadow transition hover:bg-[#f0b429] sm:w-auto"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 shrink-0" />
             Створити анкету
           </button>
         </div>
@@ -62,16 +84,37 @@ export function RoleSelectPage({
 
       {characters.length === 0 ? (
         <div className="paper-card rounded border-2 border-dashed border-[#1b1a17]/40 p-10 text-center font-mono">
-          <p className="text-sm font-semibold">У базі ще немає анкет персонажів.</p>
-          <p className="mt-1 text-xs text-[#1b1a17]/70">
-            Створіть першу анкету кнопкою вище або завантажте стартові анкети в панелі GM.
+          <p className="text-sm font-semibold">
+            {isDeveloper
+              ? 'DEV-пісочниця порожня (ізольована колекція dev_characters).'
+              : 'У базі ще немає анкет персонажів.'}
           </p>
+          <p className="mt-1 text-xs text-[#1b1a17]/70">
+            {isDeveloper
+              ? 'Скопіюйте актуальних персонажів, довідник і фракції з гри (без квестів і логів) або створіть тестову анкету.'
+              : 'Створіть першу анкету кнопкою вище.'}
+          </p>
+          {isDeveloper && onSyncProdToDev && (
+            <button
+              type="button"
+              disabled={syncingDev}
+              onClick={handleSyncDev}
+              className="mt-4 inline-flex items-center gap-2 rounded border-2 border-[#1b1a17] bg-[#1e4e5f] px-4 py-2 text-xs font-bold text-white shadow transition hover:bg-[#163a47] disabled:opacity-50"
+            >
+              <Download className="h-4 w-4 text-[#e8a317]" />
+              {syncingDev
+                ? 'Копіювання...'
+                : 'Скопіювати анкети з гри в DEV (без квестів)'}
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {characters.map((char) => {
-            const stats = computeCharacterStats(char);
+            const stats = computeCharacterStats(char, undefined, levelSystem);
             const profession = PROFESSION_MAP[char.professionId];
+            const professionName =
+              getProfessionName(profession, resolveCharacterGender(char)) || char.professionId;
             return (
               <button
                 key={char.id}
@@ -105,7 +148,7 @@ export function RoleSelectPage({
                     </div>
 
                     <p className="mt-0.5 truncate text-xs font-semibold text-[#1e4e5f]">
-                      {profession?.name ?? char.professionId}
+                      {professionName}
                     </p>
                     <p className="truncate text-[11px] text-[#1b1a17]/70">{char.archetype}</p>
 
