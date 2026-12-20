@@ -4,7 +4,6 @@ import {
   Eye,
   EyeOff,
   FlaskConical,
-  History,
   LogOut,
   Shield,
   Users,
@@ -57,6 +56,29 @@ export function TopBar({
               <span className="truncate font-display text-base font-bold uppercase tracking-wider text-[#e8a317] sm:text-lg">
                 {title}
               </span>
+              <button
+                type="button"
+                onClick={onOpenChangelog}
+                title={
+                  hasUnseenChangelog
+                    ? `Журнал змін (нове оновлення v${appVersion})`
+                    : `Журнал змін (поточна версія v${appVersion})`
+                }
+                aria-label={`Журнал змін, версія ${appVersion}`}
+                className={`inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-medium underline-offset-2 transition hover:underline ${
+                  isChangelogOpen
+                    ? 'text-[#e8a317] underline'
+                    : 'text-[#faf7f0]/45 hover:text-[#e8a317]'
+                }`}
+              >
+                <span>v{appVersion}</span>
+                {hasUnseenChangelog && !isChangelogOpen && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-[#e8a317]"
+                  />
+                )}
+              </button>
               {isDemoMode && (
                 <span className="hidden rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 sm:inline">
                   ЛОКАЛЬНИЙ РЕЖИМ
@@ -123,31 +145,6 @@ export function TopBar({
               </span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onOpenChangelog}
-            title={
-              hasUnseenChangelog
-                ? `Журнал змін (нове оновлення v${appVersion})`
-                : `Журнал змін (поточна версія v${appVersion})`
-            }
-            aria-label={`Журнал змін, версія ${appVersion}`}
-            className={`relative inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-xs font-medium transition ${
-              isChangelogOpen
-                ? 'border-[#e8a317] bg-[#e8a317] text-[#1b1a17]'
-                : 'border-[#faf7f0]/25 bg-[#faf7f0]/10 text-[#faf7f0] hover:bg-[#faf7f0]/20'
-            }`}
-          >
-            <History className="h-3.5 w-3.5 shrink-0" />
-            <span>v{appVersion}</span>
-            {hasUnseenChangelog && !isChangelogOpen && (
-              <span
-                aria-hidden="true"
-                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#e8a317] ring-2 ring-[#1e2629]"
-              />
-            )}
-          </button>
 
           <button
             type="button"
