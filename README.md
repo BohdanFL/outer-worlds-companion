@@ -1,12 +1,27 @@
 # Позамежні світи — Онлайн-компаньйон для НРІ
 
-> Real-time веб-компаньйон для настільно-рольової кампанії у всесвіті **The Outer Worlds**, стилізований під ретро-футуристичну корпоративну анкету Halcyon.
+> Веб-компаньйон у реальному часі для настільно-рольової кампанії у всесвіті **The Outer Worlds**, стилізований під ретро-футуристичну корпоративну анкету Halcyon.
 
 ![React 19](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-0f172a?style=flat-square&logo=tailwindcss&logoColor=38bdf8)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore_%26_Hosting-1e2629?style=flat-square&logo=firebase&logoColor=ffca28)
-![Vitest](https://img.shields.io/badge/Tests-58_passed-1e4e5f?style=flat-square&logo=vitest&logoColor=e8a317)
+![Vitest](https://img.shields.io/badge/Тести-58_пройдено-1e4e5f?style=flat-square&logo=vitest&logoColor=e8a317)
+
+---
+
+## Скриншоти
+
+<!-- Покладіть скриншоти у папку docs/screenshots/ з цими назвами або замініть шляхи нижче -->
+
+### Аркуш персонажа
+![Аркуш персонажа](docs/screenshots/character-sheet.png)
+
+### Панель Ведучого (GM)
+![Панель Ведучого](docs/screenshots/gm-dashboard.png)
+
+### Система репутації та Довідник правил
+![Система репутації](docs/screenshots/reputation.png)
 
 ---
 
