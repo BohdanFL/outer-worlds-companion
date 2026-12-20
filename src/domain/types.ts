@@ -84,9 +84,12 @@ export interface SubSkillDef {
   parentId: MainSkillId;
 }
 
+export type CharacterGender = 'male' | 'female';
+
 export interface TraitDef {
   id: TraitId;
   name: string;
+  femaleName?: string;
   description: string;
   polarity: 'positive' | 'negative';
 }
@@ -98,6 +101,7 @@ export type ProfessionSkillBonus =
 export interface ProfessionDef {
   id: ProfessionId;
   name: string;
+  femaleName?: string;
   bonusText: string;
   skillBonus?: ProfessionSkillBonus;
   passiveEffect?: string;
@@ -106,6 +110,7 @@ export interface ProfessionDef {
 export interface CharacterDoc {
   id: string;
   name: string;
+  gender?: CharacterGender;
   professionId: ProfessionId;
   archetype: string;
   traitIds: TraitId[];
@@ -128,6 +133,7 @@ export interface CharacterDoc {
   lockedMainSkills: Record<MainSkillId, number>;
   lockedSubSkills: Record<SubSkillId, number>;
   blockedMainSkills: MainSkillId[];
+  reputation?: Record<string, number>;
 
   order?: number;
   createdAt: number;
@@ -164,7 +170,9 @@ export type GameEventType =
   | 'xp_change'
   | 'injury_change'
   | 'level_up_confirm'
-  | 'gm_edit';
+  | 'gm_edit'
+  | 'quest_change'
+  | 'reputation_change';
 
 export interface GameEventDoc {
   id: string;
@@ -176,8 +184,144 @@ export interface GameEventDoc {
   createdAt: number;
 }
 
+export interface ReputationEventDoc {
+  id: string;
+  factionId: string;
+  factionName: string;
+  scope: 'party' | 'character';
+  characterId: string;
+  characterName: string;
+  delta: number;
+  previous?: number;
+  next?: number;
+  reason?: string;
+  clampedNames?: string[];
+  createdAt: number;
+}
+
+export type QuestScope = 'party' | 'assigned';
+export type QuestCategory = 'main' | 'side' | 'secret';
+export type QuestStatus = 'active' | 'completed' | 'failed';
+
+export interface QuestObjective {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface QuestReward {
+  rewardXp?: number;
+  rewardBits?: number;
+  rewardText?: string;
+}
+
+export interface QuestBranch extends QuestReward {
+  id: string;
+  title: string;
+  objectives: QuestObjective[];
+}
+
+export interface QuestDoc extends QuestReward {
+  id: string;
+  title: string;
+  description: string;
+  scope: QuestScope;
+  assigneeIds: string[];
+  category: QuestCategory;
+  status: QuestStatus;
+  objectives: QuestObjective[];
+  rewardGranted?: boolean;
+  branches?: QuestBranch[];
+  completedBranchId?: string;
+  createdByDev?: boolean;
+  gmNotes?: string;
+  createdAt: number;
+  updatedAt: number;
+  completedAt?: number;
+}
+
+export type ReferenceCalloutTone = 'amber' | 'teal' | 'red';
+export type ReferenceCellTone = 'default' | 'amber' | 'red' | 'green';
+export type ReferenceCardTone = 'default' | 'negative' | 'accent';
+export type ReferenceCardsLayout = 'detailed' | 'compact';
+
+export interface ReferenceTableRow {
+  id: string;
+  cells: string[];
+  cellTones?: ReferenceCellTone[];
+}
+
+export interface ReferenceCardItem {
+  id: string;
+  title: string;
+  badge?: string;
+  description?: string;
+  tone?: ReferenceCardTone;
+}
+
+export type ReferenceBlock =
+  | {
+      id: string;
+      type: 'text';
+      title?: string;
+      body: string;
+    }
+  | {
+      id: string;
+      type: 'callout';
+      tone: ReferenceCalloutTone;
+      title?: string;
+      body: string;
+    }
+  | {
+      id: string;
+      type: 'cards';
+      title?: string;
+      layout: ReferenceCardsLayout;
+      items: ReferenceCardItem[];
+    }
+  | {
+      id: string;
+      type: 'table';
+      title?: string;
+      headers: string[];
+      rows: ReferenceTableRow[];
+    };
+
+export interface ReferenceTab {
+  id: string;
+  title: string;
+  blocks: ReferenceBlock[];
+}
+
+export interface ReferenceGuideDoc {
+  tabs: ReferenceTab[];
+  updatedAt?: number;
+}
+
+export interface FactionDef {
+  id: string;
+  name: string;
+  description?: string;
+  hiddenFromPlayers?: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface LevelSystemConfig {
+  thresholds: number[];
+  startingSkillPoints: number;
+  pointsPerLevel: number;
+  brilliantMindStartBonus: number;
+  brilliantMindEveryLevels: number;
+  updatedAt?: number;
+}
+
 export interface CampaignMetaDoc {
   title: string;
   gmPinHash?: string | null;
+  referenceGuide?: ReferenceGuideDoc | null;
+  factions?: FactionDef[];
+  levelSystem?: LevelSystemConfig | null;
   updatedAt: number;
 }
