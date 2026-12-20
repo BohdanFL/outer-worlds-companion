@@ -7,6 +7,10 @@ import { RulesReferenceDrawer } from './components/reference/RulesReferenceDrawe
 import { FactionFormModal } from './components/reputation/FactionFormModal';
 import { CharacterFormModal } from './components/sheet/CharacterFormModal';
 import {
+  CHANGELOG_RELEASES,
+  LATEST_APP_VERSION,
+} from './domain/changelog';
+import {
   formatRewardSummary,
   getEffectiveQuestReward,
   getQuestBranch,
@@ -34,7 +38,9 @@ import type {
   ReferenceGuideDoc,
   ReputationEventDoc,
 } from './domain/types';
+import { useChangelogSeen } from './hooks/useChangelogSeen';
 import { useSessionRole } from './hooks/useSessionRole';
+import { ChangelogPage } from './pages/ChangelogPage';
 import { CharacterSheetPage } from './pages/CharacterSheetPage';
 import { GmDashboardPage } from './pages/GmDashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -103,6 +109,7 @@ export function App() {
   const [devSandboxMode, setDevSandboxMode] = useState<boolean>(true);
   const [devHideGmQuests, setDevHideGmQuests] = useState<boolean>(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [isChangelogOpen, setIsChangelogOpen] = useState(false);
   const [isReferenceOpen, setIsReferenceOpen] = useState(false);
   const [isGmSettingsOpen, setIsGmSettingsOpen] = useState(false);
   const [isLevelSystemOpen, setIsLevelSystemOpen] = useState(false);
@@ -124,6 +131,7 @@ export function App() {
   }>({ isOpen: false, mode: 'create' });
 
   const { role, characterId, selectPlayer, selectGm, clearSelection } = useSessionRole();
+  const { hasUnseenUpdate, markLatestSeen } = useChangelogSeen(LATEST_APP_VERSION);
 
   useEffect(() => {
     return subscribeAuth(setAuthState);
@@ -133,6 +141,7 @@ export function App() {
 
   useEffect(() => {
     if (!authState.isAuthenticated) {
+      setIsChangelogOpen(false);
       setDevSandboxEnabled(true);
       setDevSandboxMode(true);
       setDevHideGmQuests(true);
@@ -198,8 +207,22 @@ export function App() {
   };
 
   const handleLogout = async () => {
+    setIsChangelogOpen(false);
     clearSelection();
     await logoutParty();
+  };
+
+  const handleToggleChangelog = () => {
+    setIsChangelogOpen((prev) => {
+      const next = !prev;
+      if (next) markLatestSeen();
+      return next;
+    });
+  };
+
+  const handleSwitchRole = () => {
+    setIsChangelogOpen(false);
+    clearSelection();
   };
 
   const handleRequestGmAccess = () => {
@@ -779,8 +802,9 @@ export function App() {
     ? events.filter((e) => e.type !== 'quest_change')
     : events;
 
-  const topSubtitle =
-    role === 'gm'
+  const topSubtitle = isChangelogOpen
+    ? `Журнал змін • v${LATEST_APP_VERSION}`
+    : role === 'gm'
       ? activeCharacter
         ? `Режим GM • Редагування: ${activeCharacter.name}`
         : 'Панель Генерального директора'
@@ -793,18 +817,31 @@ export function App() {
       <TopBar
         title="Позамежні світи"
         subtitle={topSubtitle}
+        appVersion={LATEST_APP_VERSION}
+        hasUnseenChangelog={hasUnseenUpdate}
+        isChangelogOpen={isChangelogOpen}
         isDemoMode={authState.isDemoMode}
         isDeveloper={authState.isDeveloper}
         isDevSandbox={devSandboxMode}
         onToggleDevSandbox={handleToggleDevDataSource}
         hideGmQuests={devHideGmQuests}
         onToggleHideGmQuests={handleToggleDevHideGmQuests}
+        onOpenChangelog={handleToggleChangelog}
         onOpenReference={() => setIsReferenceOpen(true)}
-        onSwitchRole={clearSelection}
+        onSwitchRole={handleSwitchRole}
         onLogout={handleLogout}
       />
 
-      {role === null && (
+      {isChangelogOpen && (
+        <ChangelogPage
+          releases={CHANGELOG_RELEASES}
+          latestVersion={LATEST_APP_VERSION}
+          isDeveloper={authState.isDeveloper}
+          onBack={() => setIsChangelogOpen(false)}
+        />
+      )}
+
+      {!isChangelogOpen && role === null && (
         <RoleSelectPage
           characters={characters}
           levelSystem={meta.levelSystem}
@@ -817,7 +854,7 @@ export function App() {
         />
       )}
 
-      {role === 'player' && activeCharacter && (
+      {!isChangelogOpen && role === 'player' && activeCharacter && (
         <CharacterSheetPage
           character={activeCharacter}
           characters={characters}
@@ -832,7 +869,7 @@ export function App() {
         />
       )}
 
-      {role === 'player' && !activeCharacter && (
+      {!isChangelogOpen && role === 'player' && !activeCharacter && (
         <RoleSelectPage
           characters={characters}
           levelSystem={meta.levelSystem}
@@ -845,7 +882,7 @@ export function App() {
         />
       )}
 
-      {role === 'gm' && isGmSessionAuthorized && !activeCharacter && (
+      {!isChangelogOpen && role === 'gm' && isGmSessionAuthorized && !activeCharacter && (
         <GmDashboardPage
           characters={characters}
           events={visibleEvents}
@@ -886,7 +923,7 @@ export function App() {
         />
       )}
 
-      {role === 'gm' && isGmSessionAuthorized && activeCharacter && (
+      {!isChangelogOpen && role === 'gm' && isGmSessionAuthorized && activeCharacter && (
         <CharacterSheetPage
           character={activeCharacter}
           characters={characters}
